@@ -142,6 +142,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         buildLayout();
         if (state != null) tab = state.getInt("tab", TAB_FILES);
         showTab(tab);
+        WhatsNew.showIfUpdated(this);
         bindService(new Intent(this, PlaybackService.class), connection, BIND_AUTO_CREATE);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
@@ -537,6 +538,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 });
 
         settingsSection(box, "About", getColor(R.color.c_violet));
+        settingsRow(box, R.drawable.ic_more, getColor(R.color.c_rose), "What’s new", "Release notes", () -> WhatsNew.show(this));
         String v = "";
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
         settingsRow(box, R.drawable.ic_more, getColor(R.color.c_violet), "About Astra Player", "Version " + v + " · by Md Hafijur Rahman", this::showAbout);

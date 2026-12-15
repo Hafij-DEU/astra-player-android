@@ -1,0 +1,6 @@
+[
+  {"version":"1.4.4","date":"2026-12-15","changes":[{"type":"New","text":"See what changed after each update, and revisit release notes in Settings."}]},
+  {"version":"1.4.3","date":"2026-11-22","changes":[{"type":"Fixed","text":"Turkish subtitles display correctly, and slow storage no longer freezes the app."}]},
+  {"version":"1.4.2","date":"2026-10-26","changes":[{"type":"Improved","text":"The About screen includes licenses and clearer player information."}]},
+  {"version":"1.4.1","date":"2026-10-19","changes":[{"type":"Improved","text":"Browse sections in YouTube and continue watching from Files."}]}
+]

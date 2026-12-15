@@ -13,8 +13,8 @@ android {
         applicationId 'com.hafij.astraplayer'
         minSdk 26
         targetSdk 35
-        versionCode 11
-        versionName '1.4.3'
+        versionCode 12
+        versionName '1.4.4'
     }
 
     signingConfigs {
@@ -62,6 +62,15 @@ android {
 
     packaging {
         jniLibs { useLegacyPackaging true }
+    }
+}
+
+tasks.named('preBuild').configure {
+    doFirst {
+        def releases = new groovy.json.JsonSlurper().parse(file('src/main/assets/changelog.json'))
+        if (!releases || releases[0].version != android.defaultConfig.versionName) {
+            throw new GradleException('Add the current version to changelog.json before building.')
+        }
     }
 }
 
