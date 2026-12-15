@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_prepare_subtitles">サブタイトルのフォントの準備(最初のリリースのみ)</string>
+    <string name="player_close">閉じる</string>
+    <string name="player_next_file">次のファイル</string>
+    <string name="channel_playback">再生</string>
+</resources>

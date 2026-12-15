@@ -1,5 +1,7 @@
 package com.hafij.astraplayer;
 
+import static com.hafij.astraplayer.InterfaceLanguage.tr;
+
 import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
@@ -120,7 +122,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
     @Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
+        super.attachBaseContext(InterfaceLanguage.wrap(base));
         Ui.applyTheme(this, new Prefs(base).theme());
     }
 
@@ -209,10 +211,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         logo2.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         header.addView(logo);
         header.addView(logo2, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        ImageButton open = iconButton(R.drawable.ic_add, "Open files");
+        ImageButton open = iconButton(R.drawable.ic_add, tr("Open files"));
         open.setOnClickListener(v -> openDocuments());
         header.addView(open);
-        ImageButton about = iconButton(R.drawable.ic_more, "About");
+        ImageButton about = iconButton(R.drawable.ic_more, tr("About"));
         about.setOnClickListener(this::showAppMenu);
         header.addView(about);
         root.addView(header);
@@ -239,7 +241,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         nowPlay.setImageTintList(ColorStateList.valueOf(0xFF101013));
         nowPlay.setPadding(dp(8), dp(8), dp(8), dp(8));
         nowPlay.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        nowPlay.setContentDescription("Play or pause");
+        nowPlay.setContentDescription(tr("Play or pause"));
         nowPlay.setOnClickListener(v -> { if (service != null) service.toggle(); });
         nowBar.addView(nowPlay, new LinearLayout.LayoutParams(dp(40), dp(40)));
         nowBar.setOnClickListener(v -> PlayerActivity.open(this));
@@ -251,7 +253,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout nav = new LinearLayout(this);
         nav.setBackgroundColor(getColor(R.color.nav));
         nav.setPadding(0, dp(4), 0, dp(4));
-        String[] names = {"Files", "Playlists", "Streams", "YouTube", "Settings"};
+        String[] names = {tr("Files"), tr("Playlists"), tr("Streams"), "YouTube", tr("Settings")};
         int[] icons = {R.drawable.ic_folder, R.drawable.ic_playlist, R.drawable.ic_link, R.drawable.ic_search, R.drawable.ic_tune};
         for (int i = 0; i < names.length; i++) {
             LinearLayout t = new LinearLayout(this);
@@ -351,7 +353,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         fab.setBackgroundResource(R.drawable.bg_chip);
         fab.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.amber)));
         fab.setElevation(dp(6));
-        fab.setContentDescription("Continue " + last.title);
+        fab.setContentDescription(tr("Continue ") + last.title);
         fab.setOnClickListener(v -> {
             if (local) playFrom(new File(last.uri));
             else play(Collections.singletonList(last), 0);
@@ -366,12 +368,12 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
     private void showAppMenu(View anchor) {
         PopupMenu m = new PopupMenu(this, anchor);
-        m.getMenu().add(0, 1, 0, "Play in background").setCheckable(true).setChecked(prefs.backgroundPlay());
-        m.getMenu().add(0, 2, 0, "Resume where I left off").setCheckable(true).setChecked(prefs.resumeEnabled());
-        m.getMenu().add(0, 4, 0, "Theme: " + Prefs.THEME_NAMES[prefs.theme()]);
-        m.getMenu().add(0, 5, 0, "Files view: " + (musicKind() ? Prefs.MUSIC_VIEW_NAMES : Prefs.FILES_VIEW_NAMES)[prefs.currentView()]);
-        m.getMenu().add(0, 6, 0, "Use as music player").setCheckable(true).setChecked(prefs.musicLibrary());
-        m.getMenu().add(0, 3, 0, "About Astra Player");
+        m.getMenu().add(0, 1, 0, tr("Play in background")).setCheckable(true).setChecked(prefs.backgroundPlay());
+        m.getMenu().add(0, 2, 0, tr("Resume where I left off")).setCheckable(true).setChecked(prefs.resumeEnabled());
+        m.getMenu().add(0, 4, 0, tr("Theme: ") + InterfaceLanguage.translated(Prefs.THEME_NAMES)[prefs.theme()]);
+        m.getMenu().add(0, 5, 0, tr("Files view: ") + (musicKind() ? InterfaceLanguage.translated(Prefs.MUSIC_VIEW_NAMES) : InterfaceLanguage.translated(Prefs.FILES_VIEW_NAMES))[prefs.currentView()]);
+        m.getMenu().add(0, 6, 0, tr("Use as music player")).setCheckable(true).setChecked(prefs.musicLibrary());
+        m.getMenu().add(0, 3, 0, tr("About Astra Player"));
         m.setOnMenuItemClickListener(i -> {
             if (i.getItemId() == 1) prefs.setBackgroundPlay(!prefs.backgroundPlay());
             else if (i.getItemId() == 2) prefs.setResumeEnabled(!prefs.resumeEnabled());
@@ -398,20 +400,20 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             code = pi.getLongVersionCode();
         } catch (Exception ignored) {
         }
-        String text = "A general-purpose media player for local files, playlists and network streams.\n\n"
-                + "Developed by Md. Hafijur Rahman\n"
-                + "Version " + v + " (build " + code + ")\n"
-                + "Android companion of Astra Player for Linux\n\n"
-                + "Source and releases:\nhttps://github.com/Hafij-DEU/astra-player-android\n"
-                + "Linux version:\nhttps://github.com/Hafij-DEU/video-player\n\n"
-                + "Open-source licenses:\n"
-                + "libVLC (LGPL 2.1 or later), VideoLAN: playback.\n"
-                + "NewPipe Extractor (GPL 3.0), Team NewPipe: online video search and streams.\n"
-                + "Android Desugar JDK libs (GPL 2.0 with Classpath Exception), Google.\n\n"
-                + "License: Astra Player is free software under the GNU GPL 3.0 or later (see LICENSE in the repository). "
-                + "It is not affiliated with PotPlayer, VideoLAN, NewPipe or YouTube.\n\n"
-                + "Users are responsible for complying with the terms of service of the sites they use.\n\n"
-                + "This app was generated with AI. Developer support may not be available.";
+        String text = tr("A general-purpose media player for local files, playlists and network streams.\n\n")
+                + tr("Developed by Md. Hafijur Rahman\n")
+                + tr("Version ") + v + tr(" (build ") + code + ")\n"
+                + tr("Android companion of Astra Player for Linux\n\n")
+                + tr("Source and releases:\nhttps://github.com/Hafij-DEU/astra-player-android\n")
+                + tr("Linux version:\nhttps://github.com/Hafij-DEU/video-player\n\n")
+                + tr("Open-source licenses:\n")
+                + tr("libVLC (LGPL 2.1 or later), VideoLAN: playback.\n")
+                + tr("NewPipe Extractor (GPL 3.0), Team NewPipe: online video search and streams.\n")
+                + tr("Android Desugar JDK libs (GPL 2.0 with Classpath Exception), Google.\n\n")
+                + tr("License: Astra Player is free software under the GNU GPL 3.0 or later (see LICENSE in the repository). ")
+                + tr("It is not affiliated with PotPlayer, VideoLAN, NewPipe or YouTube.\n\n")
+                + tr("Users are responsible for complying with the terms of service of the sites they use.\n\n")
+                + tr("This app was generated with AI. Developer support may not be available.");
         TextView t = Ui.text(this, text, 14, getColor(R.color.text));
         t.setLineSpacing(0, 1.15f);
         t.setLinkTextColor(getColor(R.color.accent));
@@ -419,7 +421,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(t);
         Ui.dialog(this).setTitle("Astra Player " + v).setView(Ui.padded(this, sv))
-                .setPositiveButton("OK", null).show();
+                .setPositiveButton(tr("OK"), null).show();
     }
 
     /** One-hand mode: search fields and toolbars go below the list, near the thumb. */
@@ -448,78 +450,93 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         box.setPadding(dp(12), 0, dp(12), dp(16));
         sv.addView(box);
 
-        settingsSection(box, "Appearance", getColor(R.color.c_rose));
-        settingsRow(box, R.drawable.ic_tune, getColor(R.color.c_rose), "Theme", Prefs.THEME_NAMES[prefs.theme()], this::chooseTheme);
-        settingsSwitch(box, R.drawable.ic_up, getColor(R.color.c_rose), "One-hand mode",
-                "Search bars, toolbars and dialogs at the bottom", prefs.oneHand(), on -> {
+        settingsSection(box, tr("Appearance"), getColor(R.color.c_rose));
+        String savedLanguage = InterfaceLanguage.preference(this);
+        int languageIndex = java.util.Arrays.asList(InterfaceLanguage.CODES).indexOf(savedLanguage);
+        String languageName = languageIndex > 0 ? InterfaceLanguage.NAMES[languageIndex] : tr("System default");
+        settingsRow(box, R.drawable.ic_tune, getColor(R.color.c_rose), tr("Language"), languageName, () -> {
+            String[] labels = InterfaceLanguage.NAMES.clone();
+            labels[0] = tr(labels[0]);
+            Ui.dialog(this).setTitle(tr("Language")).setSingleChoiceItems(labels, Math.max(0, languageIndex), (dialog, which) -> {
+                dialog.dismiss();
+                String code = InterfaceLanguage.CODES[which];
+                if (!code.equals(savedLanguage)) {
+                    InterfaceLanguage.save(this, code);
+                    recreate();
+                }
+            }).show();
+        });
+        settingsRow(box, R.drawable.ic_tune, getColor(R.color.c_rose), tr("Theme"), InterfaceLanguage.translated(Prefs.THEME_NAMES)[prefs.theme()], this::chooseTheme);
+        settingsSwitch(box, R.drawable.ic_up, getColor(R.color.c_rose), tr("One-hand mode"),
+                tr("Search bars, toolbars and dialogs at the bottom"), prefs.oneHand(), on -> {
                     prefs.setOneHand(on);
                     showTab(TAB_SETTINGS);
                 });
 
-        settingsSection(box, "Library", getColor(R.color.accent));
-        settingsSwitch(box, R.drawable.ic_music_file, getColor(R.color.c_violet), "Use as music player",
-                "Adds a Music library next to Videos in Files", prefs.musicLibrary(), on -> {
+        settingsSection(box, tr("Library"), getColor(R.color.accent));
+        settingsSwitch(box, R.drawable.ic_music_file, getColor(R.color.c_violet), tr("Use as music player"),
+                tr("Adds a Music library next to Videos in Files"), prefs.musicLibrary(), on -> {
                     setMusicLibrary(on);
                     showTab(TAB_SETTINGS);
                 });
-        settingsRow(box, R.drawable.ic_view_list, getColor(R.color.accent), "Videos view", Prefs.FILES_VIEW_NAMES[prefs.filesView()], () -> pickView(false));
+        settingsRow(box, R.drawable.ic_view_list, getColor(R.color.accent), tr("Videos view"), InterfaceLanguage.translated(Prefs.FILES_VIEW_NAMES)[prefs.filesView()], () -> pickView(false));
         if (prefs.musicLibrary()) {
-            settingsRow(box, R.drawable.ic_view_list, getColor(R.color.c_violet), "Music view", Prefs.MUSIC_VIEW_NAMES[prefs.musicView()], () -> pickView(true));
+            settingsRow(box, R.drawable.ic_view_list, getColor(R.color.c_violet), tr("Music view"), InterfaceLanguage.translated(Prefs.MUSIC_VIEW_NAMES)[prefs.musicView()], () -> pickView(true));
         }
-        settingsRow(box, R.drawable.ic_sort, getColor(R.color.c_blue), "Sort by",
-                Prefs.SORT_NAMES[prefs.sortMode()] + (prefs.sortDescending() ? ", descending" : ", ascending"), () -> {
+        settingsRow(box, R.drawable.ic_sort, getColor(R.color.c_blue), tr("Sort by"),
+                InterfaceLanguage.translated(Prefs.SORT_NAMES)[prefs.sortMode()] + (prefs.sortDescending() ? tr(", descending") : tr(", ascending")), () -> {
                     chooseSort();
                     main.postDelayed(() -> { if (tab == TAB_SETTINGS) showTab(TAB_SETTINGS); }, 300);
                 });
-        settingsSwitch(box, R.drawable.ic_movie, getColor(R.color.c_teal), "Thumbnails and album art",
-                "Read a preview frame or cover from each file", prefs.thumbnails(), prefs::setThumbnails);
-        settingsSwitch(box, R.drawable.ic_lock, getColor(R.color.c_indigo), "Show hidden items",
-                "Hidden items appear dimmed", prefs.showHidden(), on -> {
+        settingsSwitch(box, R.drawable.ic_movie, getColor(R.color.c_teal), tr("Thumbnails and album art"),
+                tr("Read a preview frame or cover from each file"), prefs.thumbnails(), prefs::setThumbnails);
+        settingsSwitch(box, R.drawable.ic_lock, getColor(R.color.c_indigo), tr("Show hidden items"),
+                tr("Hidden items appear dimmed"), prefs.showHidden(), on -> {
                     prefs.setShowHidden(on);
                     filterChangedQuiet();
                 });
-        settingsRow(box, R.drawable.ic_lock, getColor(R.color.c_indigo), "Hidden items", prefs.hiddenPaths().size() + " hidden", this::manageHidden);
-        settingsRow(box, R.drawable.ic_movie, getColor(R.color.c_orange), "Video file types", typesSummary(false), () -> chooseFileTypes(false));
-        settingsRow(box, R.drawable.ic_music_file, getColor(R.color.c_pink), "Music file types", typesSummary(true), () -> chooseFileTypes(true));
+        settingsRow(box, R.drawable.ic_lock, getColor(R.color.c_indigo), tr("Hidden items"), prefs.hiddenPaths().size() + tr(" hidden"), this::manageHidden);
+        settingsRow(box, R.drawable.ic_movie, getColor(R.color.c_orange), tr("Video file types"), typesSummary(false), () -> chooseFileTypes(false));
+        settingsRow(box, R.drawable.ic_music_file, getColor(R.color.c_pink), tr("Music file types"), typesSummary(true), () -> chooseFileTypes(true));
         Set<String> exts = prefs.excludedExtensions();
-        settingsRow(box, R.drawable.ic_close, getColor(R.color.c_rose), "Excluded extensions", exts.isEmpty() ? "None" : TextUtils.join(", ", exts), this::editExcludedExtensions);
+        settingsRow(box, R.drawable.ic_close, getColor(R.color.c_rose), tr("Excluded extensions"), exts.isEmpty() ? tr("None") : TextUtils.join(", ", exts), this::editExcludedExtensions);
 
-        settingsSection(box, "Playback", getColor(R.color.c_teal));
-        settingsSwitch(box, R.drawable.ic_audio, getColor(R.color.c_teal), "Play in background",
-                "Keep playing sound when you leave the player", prefs.backgroundPlay(), prefs::setBackgroundPlay);
-        settingsSwitch(box, R.drawable.ic_play, getColor(R.color.c_green), "Resume where I left off",
-                "Remember the position of every file", prefs.resumeEnabled(), prefs::setResumeEnabled);
-        settingsSwitch(box, R.drawable.ic_speed, getColor(R.color.c_blue), "Hardware decoding",
-                "Turn off if a video shows green or broken frames", prefs.hwDecoding(), prefs::setHwDecoding);
-        settingsRow(box, R.drawable.ic_search, getColor(R.color.c_rose), "YouTube quality (max)", prefs.ytQuality() + "p", () -> {
+        settingsSection(box, tr("Playback"), getColor(R.color.c_teal));
+        settingsSwitch(box, R.drawable.ic_audio, getColor(R.color.c_teal), tr("Play in background"),
+                tr("Keep playing sound when you leave the player"), prefs.backgroundPlay(), prefs::setBackgroundPlay);
+        settingsSwitch(box, R.drawable.ic_play, getColor(R.color.c_green), tr("Resume where I left off"),
+                tr("Remember the position of every file"), prefs.resumeEnabled(), prefs::setResumeEnabled);
+        settingsSwitch(box, R.drawable.ic_speed, getColor(R.color.c_blue), tr("Hardware decoding"),
+                tr("Turn off if a video shows green or broken frames"), prefs.hwDecoding(), prefs::setHwDecoding);
+        settingsRow(box, R.drawable.ic_search, getColor(R.color.c_rose), tr("YouTube quality (max)"), prefs.ytQuality() + "p", () -> {
             int cur = 0;
             for (int k = 0; k < Prefs.YT_QUALITY_VALUES.length; k++) if (Prefs.YT_QUALITY_VALUES[k] == prefs.ytQuality()) cur = k;
-            Ui.dialog(this).setTitle("YouTube quality (max)").setSingleChoiceItems(Prefs.YT_QUALITY_NAMES, cur, (d, w) -> {
+            Ui.dialog(this).setTitle(tr("YouTube quality (max)")).setSingleChoiceItems(Prefs.YT_QUALITY_NAMES, cur, (d, w) -> {
                 prefs.setYtQuality(Prefs.YT_QUALITY_VALUES[w]);
                 d.dismiss();
                 showTab(TAB_SETTINGS);
             }).show();
         });
 
-        settingsSection(box, "Offline cache (YouTube)", getColor(R.color.c_orange));
-        cacheSettingsRow = settingsBase(box, R.drawable.ic_save, getColor(R.color.c_orange), "Cached videos", cacheSummary());
+        settingsSection(box, tr("Offline cache (YouTube)"), getColor(R.color.c_orange));
+        cacheSettingsRow = settingsBase(box, R.drawable.ic_save, getColor(R.color.c_orange), tr("Cached videos"), cacheSummary());
         cacheSettingsRow.setOnClickListener(v -> manageCache());
-        settingsRow(box, R.drawable.ic_movie, getColor(R.color.c_orange), "Cache quality",
-                prefs.cacheHeightLabel() + " · lower if a video has no such quality", () -> {
+        settingsRow(box, R.drawable.ic_movie, getColor(R.color.c_orange), tr("Cache quality"),
+                prefs.cacheHeightLabel() + tr(" · lower if a video has no such quality"), () -> {
                     String[] names = new String[Prefs.YT_QUALITY_NAMES.length + 1];
                     names[0] = "Auto (same as streaming quality)";
                     System.arraycopy(Prefs.YT_QUALITY_NAMES, 0, names, 1, Prefs.YT_QUALITY_NAMES.length);
                     int cur = 0;
                     for (int k = 0; k < Prefs.YT_QUALITY_VALUES.length; k++) if (Prefs.YT_QUALITY_VALUES[k] == prefs.cacheHeight()) cur = k + 1;
-                    Ui.dialog(this).setTitle("Cache quality (max)").setSingleChoiceItems(names, cur, (d, w) -> {
+                    Ui.dialog(this).setTitle(tr("Cache quality (max)")).setSingleChoiceItems(names, cur, (d, w) -> {
                         prefs.setCacheHeight(w == 0 ? 0 : Prefs.YT_QUALITY_VALUES[w - 1]);
                         d.dismiss();
                         showTab(TAB_SETTINGS);
                     }).show();
                 });
-        settingsRow(box, R.drawable.ic_save, getColor(R.color.c_green), "Auto-cache",
-                Prefs.AUTO_CACHE_NAMES[prefs.autoCache()], () ->
-                        Ui.dialog(this).setTitle("Auto-cache YouTube videos").setSingleChoiceItems(Prefs.AUTO_CACHE_NAMES, prefs.autoCache(), (d, w) -> {
+        settingsRow(box, R.drawable.ic_save, getColor(R.color.c_green), tr("Auto-cache"),
+                InterfaceLanguage.translated(Prefs.AUTO_CACHE_NAMES)[prefs.autoCache()], () ->
+                        Ui.dialog(this).setTitle(tr("Auto-cache YouTube videos")).setSingleChoiceItems(InterfaceLanguage.translated(Prefs.AUTO_CACHE_NAMES), prefs.autoCache(), (d, w) -> {
                             d.dismiss();
                             Runnable apply = () -> {
                                 prefs.setAutoCache(w);
@@ -528,20 +545,20 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                             if (w == Prefs.AUTO_CACHE_OFF) apply.run();
                             else withCacheNotice(apply);
                         }).show());
-        settingsSwitch(box, R.drawable.ic_link, getColor(R.color.c_teal), "Cache on Wi-Fi only",
-                "Wait for an unmetered network before downloading", prefs.cacheWifiOnly(), prefs::setCacheWifiOnly);
-        settingsRow(box, R.drawable.ic_close, getColor(R.color.c_rose), "Stop caching",
-                "Pause the queue; partial downloads resume next time", () -> {
+        settingsSwitch(box, R.drawable.ic_link, getColor(R.color.c_teal), tr("Cache on Wi-Fi only"),
+                tr("Wait for an unmetered network before downloading"), prefs.cacheWifiOnly(), prefs::setCacheWifiOnly);
+        settingsRow(box, R.drawable.ic_close, getColor(R.color.c_rose), tr("Stop caching"),
+                tr("Pause the queue; partial downloads resume next time"), () -> {
                     CacheService.cancelAll(this);
-                    Ui.toast(this, "Caching stopped");
+                    Ui.toast(this, tr("Caching stopped"));
                     onCacheChanged();
                 });
 
-        settingsSection(box, "About", getColor(R.color.c_violet));
-        settingsRow(box, R.drawable.ic_more, getColor(R.color.c_rose), "What’s new", "Release notes", () -> WhatsNew.show(this));
+        settingsSection(box, tr("About"), getColor(R.color.c_violet));
+        settingsRow(box, R.drawable.ic_more, getColor(R.color.c_rose), tr("What’s new"), tr("Release notes"), () -> WhatsNew.show(this));
         String v = "";
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
-        settingsRow(box, R.drawable.ic_more, getColor(R.color.c_violet), "About Astra Player", "Version " + v + " · by Md Hafijur Rahman", this::showAbout);
+        settingsRow(box, R.drawable.ic_more, getColor(R.color.c_violet), tr("About Astra Player"), tr("Version ") + v + tr(" · by Md Hafijur Rahman"), this::showAbout);
         return sv;
     }
 
@@ -554,9 +571,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private void pickView(boolean music) {
-        String[] names = music ? Prefs.MUSIC_VIEW_NAMES : Prefs.FILES_VIEW_NAMES;
+        String[] names = music ? InterfaceLanguage.translated(Prefs.MUSIC_VIEW_NAMES) : InterfaceLanguage.translated(Prefs.FILES_VIEW_NAMES);
         int cur = music ? prefs.musicView() : prefs.filesView();
-        Ui.dialog(this).setTitle(music ? "Music view" : "Videos view").setSingleChoiceItems(names, cur, (d, w) -> {
+        Ui.dialog(this).setTitle(music ? tr("Music view") : tr("Videos view")).setSingleChoiceItems(names, cur, (d, w) -> {
             d.dismiss();
             if (music) prefs.setMusicView(w);
             else prefs.setFilesView(w);
@@ -575,7 +592,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private void settingsSection(LinearLayout box, String title, int color) {
-        TextView t = Ui.text(this, title.toUpperCase(java.util.Locale.ROOT), 12, color);
+        TextView t = Ui.text(this, title.toUpperCase(getResources().getConfiguration().getLocales().get(0)), 12, color);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setLetterSpacing(0.08f);
         t.setPadding(dp(6), dp(18), 0, dp(6));
@@ -616,7 +633,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private void chooseTheme() {
-        Ui.dialog(this).setTitle("Theme").setSingleChoiceItems(Prefs.THEME_NAMES, prefs.theme(), (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Theme")).setSingleChoiceItems(InterfaceLanguage.translated(Prefs.THEME_NAMES), prefs.theme(), (d, w) -> {
             d.dismiss();
             if (w == prefs.theme()) return;
             prefs.setTheme(w);
@@ -627,15 +644,15 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void chooseFilesView() {
         CharSequence[] items = new CharSequence[Prefs.FILES_VIEW_NAMES.length];
         for (int i = 0; i < items.length; i++) {
-            String[] names = musicKind() ? Prefs.MUSIC_VIEW_NAMES : Prefs.FILES_VIEW_NAMES;
-            String[] hints = musicKind() ? Prefs.MUSIC_VIEW_HINTS : Prefs.FILES_VIEW_HINTS;
+            String[] names = musicKind() ? InterfaceLanguage.translated(Prefs.MUSIC_VIEW_NAMES) : InterfaceLanguage.translated(Prefs.FILES_VIEW_NAMES);
+            String[] hints = musicKind() ? InterfaceLanguage.translated(Prefs.MUSIC_VIEW_HINTS) : InterfaceLanguage.translated(Prefs.FILES_VIEW_HINTS);
             android.text.SpannableString sp = new android.text.SpannableString(names[i] + "\n" + hints[i]);
             int start = names[i].length() + 1;
             sp.setSpan(new android.text.style.RelativeSizeSpan(0.8f), start, sp.length(), 0);
             sp.setSpan(new android.text.style.ForegroundColorSpan(getColor(R.color.text_dim)), start, sp.length(), 0);
             items[i] = sp;
         }
-        Ui.dialog(this).setTitle(musicKind() ? "Music view" : "Files view").setSingleChoiceItems(items, prefs.currentView(), (d, w) -> {
+        Ui.dialog(this).setTitle(musicKind() ? tr("Music view") : tr("Files view")).setSingleChoiceItems(items, prefs.currentView(), (d, w) -> {
             d.dismiss();
             setFilesView(w);
         }).show();
@@ -674,7 +691,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         boolean was = service.current() != null;
         if (!was) service.expectView();
         service.enqueue(items);
-        Ui.toast(this, items.size() == 1 ? "Added to queue" : items.size() + " items added to queue");
+        Ui.toast(this, items.size() == 1 ? tr("Added to queue") : items.size() + tr(" items added to queue"));
         if (!was) PlayerActivity.open(this);
     }
 
@@ -682,7 +699,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         Ui.choosePlaylist(this, playlists, name -> {
             playlists.append(name, items);
             CacheService.onAddedToPlaylist(this, items);
-            Ui.toast(this, "Added to \"" + name + "\"");
+            Ui.toast(this, tr("Added to \"") + name + "\"");
             if (tab == TAB_PLAYLISTS) showTab(TAB_PLAYLISTS);
         });
     }
@@ -690,10 +707,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     /** Long-press menu shared by every list of media items. */
     private void itemMenu(View anchor, List<MediaItem> items, int pos) {
         PopupMenu m = new PopupMenu(this, anchor, Gravity.END);
-        m.getMenu().add(0, 1, 0, "Play");
-        m.getMenu().add(0, 2, 0, "Play next in queue");
-        m.getMenu().add(0, 3, 0, "Add to queue");
-        m.getMenu().add(0, 4, 0, "Add to playlist…");
+        m.getMenu().add(0, 1, 0, tr("Play"));
+        m.getMenu().add(0, 2, 0, tr("Play next in queue"));
+        m.getMenu().add(0, 3, 0, tr("Add to queue"));
+        m.getMenu().add(0, 4, 0, tr("Add to playlist…"));
         addCacheMenuItems(m, items.get(pos));
         m.setOnMenuItemClickListener(i -> {
             MediaItem it = items.get(pos);
@@ -703,7 +720,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 case 2:
                     if (service != null && service.current() != null) {
                         service.playNext(Collections.singletonList(it));
-                        Ui.toast(this, "Plays next");
+                        Ui.toast(this, tr("Plays next"));
                     } else {
                         enqueue(Collections.singletonList(it));
                     }
@@ -726,7 +743,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         }
         nowBar.setVisibility(View.VISIBLE);
         nowTitle.setText(service.currentTitle());
-        nowSub.setText(service.isResolving() ? "Loading…" : service.isPlaying() ? "Playing" : "Paused");
+        nowSub.setText(service.isResolving() ? tr("Loading…") : service.isPlaying() ? tr("Playing") : tr("Paused"));
         nowPlay.setImageResource(service.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
     }
 
@@ -766,7 +783,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         try {
             startActivityForResult(i, REQ_OPEN);
         } catch (Exception e) {
-            Ui.toast(this, "No file picker available");
+            Ui.toast(this, tr("No file picker available"));
         }
     }
 
@@ -820,12 +837,12 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         box.setOrientation(LinearLayout.VERTICAL);
         if (!hasStorageAccess()) {
             box.setPadding(dp(18), dp(18), dp(18), dp(18));
-            TextView t = Ui.text(this, "Browse your folders", 20, getColor(R.color.text));
-            TextView m = Ui.text(this, "To show folders, play whole folders and pick up subtitle files next to your videos, Astra Player needs access to all files. Nothing leaves your device.", 14, getColor(R.color.text_dim));
+            TextView t = Ui.text(this, tr("Browse your folders"), 20, getColor(R.color.text));
+            TextView m = Ui.text(this, tr("To show folders, play whole folders and pick up subtitle files next to your videos, Astra Player needs access to all files. Nothing leaves your device."), 14, getColor(R.color.text_dim));
             m.setPadding(0, dp(8), 0, dp(16));
-            TextView allow = Ui.button(this, "Allow file access", true);
+            TextView allow = Ui.button(this, tr("Allow file access"), true);
             allow.setOnClickListener(v -> requestStorage());
-            TextView pick = Ui.button(this, "Just pick files instead", false);
+            TextView pick = Ui.button(this, tr("Just pick files instead"), false);
             pick.setOnClickListener(v -> openDocuments());
             box.addView(t);
             box.addView(m);
@@ -848,7 +865,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void addKindChips(LinearLayout box) {
         LinearLayout row = new LinearLayout(this);
         row.setPadding(dp(14), 0, dp(14), dp(8));
-        String[] labels = {"🎬  Videos", "🎵  Music"};
+        String[] labels = {tr("🎬  Videos"), tr("🎵  Music")};
         int[] colors = {getColor(R.color.amber), getColor(R.color.c_violet)};
         for (int k = 0; k < 2; k++) {
             TextView chip = Ui.text(this, labels[k], 14, 0);
@@ -876,7 +893,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(12), 0, dp(6), 0);
-        EditText search = Ui.input(this, "Search", filesQuery);
+        EditText search = Ui.input(this, tr("Search"), filesQuery);
         search.setTextSize(14);
         search.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);
         search.setCompoundDrawablePadding(dp(8));
@@ -898,15 +915,15 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         });
         bar.addView(search, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         bar.setTag(BOTTOMABLE);
-        ImageButton sort = iconButton(R.drawable.ic_sort, "Sort");
+        ImageButton sort = iconButton(R.drawable.ic_sort, tr("Sort"));
         sort.setOnClickListener(v -> chooseSort());
         bar.addView(sort);
         bar.addView(viewSwitchButton());
-        ImageButton settings = iconButton(R.drawable.ic_tune, "Files settings");
+        ImageButton settings = iconButton(R.drawable.ic_tune, tr("Files settings"));
         settings.setOnClickListener(v -> filesSettings());
         bar.addView(settings);
         if (withRefresh) {
-            ImageButton refresh = iconButton(R.drawable.ic_refresh, "Look for videos again");
+            ImageButton refresh = iconButton(R.drawable.ic_refresh, tr("Look for videos again"));
             refresh.setOnClickListener(v -> rescan());
             bar.addView(refresh);
         }
@@ -923,7 +940,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private ImageButton viewSwitchButton() {
-        ImageButton b = iconButton(R.drawable.ic_view_list, "Change files view");
+        ImageButton b = iconButton(R.drawable.ic_view_list, tr("Change files view"));
         b.setOnClickListener(v -> chooseFilesView());
         return b;
     }
@@ -940,7 +957,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             text = scanning[k] && folders[k].isEmpty() ? lookingText()
                     : count(visibleFolders().size(), music ? "folder with music" : "folder with videos", music ? "folders with music" : "folders with videos");
         }
-        text += "  ·  " + Prefs.SORT_NAMES[prefs.sortMode()].replace(" / number of videos", "") + (prefs.sortDescending() ? " ↓" : " ↑");
+        text += "  ·  " + InterfaceLanguage.translated(Prefs.SORT_NAMES)[prefs.sortMode()].replace(" / number of videos", "") + (prefs.sortDescending() ? " ↓" : " ↑");
         if (scanning[k] && !folders[k].isEmpty()) text += "  ·  updating…";
         filesStatus.setText(text);
     }
@@ -958,11 +975,12 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private String noneFoundText() {
-        return (musicKind() ? "No music found on this device." : "No videos found on this device.") + "\nTap refresh to look again.";
+        return (musicKind() ? tr("No music found on this device.") : tr("No videos found on this device."))
+                + "\n" + tr("Tap refresh to look again.");
     }
 
     private static String count(int n, String one, String many) {
-        return n + " " + (n == 1 ? one : many);
+        return n + " " + tr(n == 1 ? one : many);
     }
 
     private static boolean matches(String query, String... texts) {
@@ -975,11 +993,11 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void chooseSort() {
         String[] names = new String[Prefs.SORT_NAMES.length * 2];
         for (int i = 0; i < Prefs.SORT_NAMES.length; i++) {
-            names[i * 2] = Prefs.SORT_NAMES[i] + "  ↑";
-            names[i * 2 + 1] = Prefs.SORT_NAMES[i] + "  ↓";
+            names[i * 2] = InterfaceLanguage.translated(Prefs.SORT_NAMES)[i] + "  ↑";
+            names[i * 2 + 1] = InterfaceLanguage.translated(Prefs.SORT_NAMES)[i] + "  ↓";
         }
         int cur = prefs.sortMode() * 2 + (prefs.sortDescending() ? 1 : 0);
-        Ui.dialog(this).setTitle("Sort by").setSingleChoiceItems(names, cur, (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Sort by")).setSingleChoiceItems(names, cur, (d, w) -> {
             d.dismiss();
             prefs.setSort(w / 2, w % 2 == 1);
             showTab(TAB_FILES);
@@ -989,18 +1007,18 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void filesSettings() {
         Set<String> hidden = prefs.hiddenPaths();
         Set<String> exts = prefs.excludedExtensions();
-        String[] viewNames = musicKind() ? Prefs.MUSIC_VIEW_NAMES : Prefs.FILES_VIEW_NAMES;
+        String[] viewNames = musicKind() ? InterfaceLanguage.translated(Prefs.MUSIC_VIEW_NAMES) : InterfaceLanguage.translated(Prefs.FILES_VIEW_NAMES);
         String[] items = {
-                "Sort by: " + Prefs.SORT_NAMES[prefs.sortMode()] + (prefs.sortDescending() ? " (descending)" : ""),
-                "View: " + viewNames[prefs.currentView()],
-                (prefs.musicLibrary() ? "☑" : "☐") + "  Use as music player (Music library)",
-                (prefs.showHidden() ? "☑" : "☐") + "  Show hidden items",
-                (prefs.thumbnails() ? "☑" : "☐") + "  Thumbnails and album art",
-                "Hidden items (" + hidden.size() + ")…",
-                "Video file types…",
-                "Music file types…",
-                "Other excluded extensions: " + (exts.isEmpty() ? "none" : TextUtils.join(", ", exts)) + "…"};
-        Ui.dialog(this).setTitle("Files settings").setItems(items, (d, w) -> {
+                tr("Sort by: ") + InterfaceLanguage.translated(Prefs.SORT_NAMES)[prefs.sortMode()] + (prefs.sortDescending() ? tr(" (descending)") : ""),
+                tr("View: ") + viewNames[prefs.currentView()],
+                (prefs.musicLibrary() ? "☑" : "☐") + tr("  Use as music player (Music library)"),
+                (prefs.showHidden() ? "☑" : "☐") + tr("  Show hidden items"),
+                (prefs.thumbnails() ? "☑" : "☐") + tr("  Thumbnails and album art"),
+                tr("Hidden items (") + hidden.size() + ")…",
+                tr("Video file types…"),
+                tr("Music file types…"),
+                tr("Other excluded extensions: ") + (exts.isEmpty() ? tr("none") : TextUtils.join(", ", exts)) + "…"};
+        Ui.dialog(this).setTitle(tr("Files settings")).setItems(items, (d, w) -> {
             switch (w) {
                 case 0: chooseSort(); break;
                 case 1: chooseFilesView(); break;
@@ -1027,7 +1045,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         folder = null;
         filesQuery = "";
         prefs.setLastFolder(null);
-        Ui.toast(this, on ? "Music library on: switch between Videos and Music at the top of Files" : "Music library off");
+        Ui.toast(this, on ? tr("Music library on: switch between Videos and Music at the top of Files") : tr("Music library off"));
         showTab(TAB_FILES);
         if (on && prefs.currentView() != Prefs.FILES_BROWSE) rescan();
     }
@@ -1052,9 +1070,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             labels[i] = "." + all.get(i);
             on[i] = !excluded.contains(all.get(i));
         }
-        Ui.dialog(this).setTitle(audio ? "Music file types to show" : "Video file types to show")
+        Ui.dialog(this).setTitle(audio ? tr("Music file types to show") : tr("Video file types to show"))
                 .setMultiChoiceItems(labels, on, (d, w, checked) -> on[w] = checked)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(tr("Save"), (d, w) -> {
                     Set<String> out = prefs.excludedExtensions();
                     for (int i = 0; i < labels.length; i++) {
                         if (on[i]) out.remove(all.get(i));
@@ -1063,54 +1081,54 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                     prefs.setExcludedExtensions(out);
                     filterChanged();
                 })
-                .setNeutralButton("Show all", (d, w) -> {
+                .setNeutralButton(tr("Show all"), (d, w) -> {
                     Set<String> out = prefs.excludedExtensions();
                     out.removeAll(all);
                     prefs.setExcludedExtensions(out);
                     filterChanged();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
     private void manageHidden() {
         List<String> paths = new ArrayList<>(prefs.hiddenPaths());
         if (paths.isEmpty()) {
-            Ui.dialog(this).setTitle("Hidden items")
-                    .setMessage("Nothing is hidden. Use ⋮ or long-press on a file or folder and choose \"Hide\".")
-                    .setPositiveButton("OK", null).show();
+            Ui.dialog(this).setTitle(tr("Hidden items"))
+                    .setMessage(tr("Nothing is hidden. Use ⋮ or long-press on a file or folder and choose \"Hide\"."))
+                    .setPositiveButton(tr("OK"), null).show();
             return;
         }
         String[] labels = new String[paths.size()];
         for (int i = 0; i < labels.length; i++) labels[i] = prettyPath(new File(paths.get(i)));
         boolean[] checked = new boolean[labels.length];
-        Ui.dialog(this).setTitle("Tick items to show again")
+        Ui.dialog(this).setTitle(tr("Tick items to show again"))
                 .setMultiChoiceItems(labels, checked, (d, w, on) -> checked[w] = on)
-                .setPositiveButton("Unhide", (d, w) -> {
+                .setPositiveButton(tr("Unhide"), (d, w) -> {
                     Set<String> keep = new java.util.TreeSet<>();
                     for (int i = 0; i < labels.length; i++) if (!checked[i]) keep.add(paths.get(i));
                     prefs.setHiddenPaths(keep);
                     filterChanged();
                 })
-                .setNeutralButton("Unhide all", (d, w) -> {
+                .setNeutralButton(tr("Unhide all"), (d, w) -> {
                     prefs.setHiddenPaths(new java.util.TreeSet<>());
                     filterChanged();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
     private void editExcludedExtensions() {
         Set<String> cur = prefs.excludedExtensions();
-        EditText e = Ui.input(this, "e.g. 3gp, ts, wmv", TextUtils.join(", ", cur));
+        EditText e = Ui.input(this, tr("e.g. 3gp, ts, wmv"), TextUtils.join(", ", cur));
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.addView(Ui.text(this, "Files with these extensions are left out of every Files view. Separate them with commas or spaces.", 13, getColor(R.color.text_dim)));
+        box.addView(Ui.text(this, tr("Files with these extensions are left out of every Files view. Separate them with commas or spaces."), 13, getColor(R.color.text_dim)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(10);
         box.addView(e, lp);
-        Ui.dialog(this).setTitle("Excluded extensions").setView(Ui.padded(this, box))
-                .setPositiveButton("Save", (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Excluded extensions")).setView(Ui.padded(this, box))
+                .setPositiveButton(tr("Save"), (d, w) -> {
                     Set<String> out = new java.util.TreeSet<>();
                     for (String part : e.getText().toString().split("[,;\\s]+")) {
                         String x = part.trim().toLowerCase(java.util.Locale.ROOT);
@@ -1120,7 +1138,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                     prefs.setExcludedExtensions(out);
                     filterChanged();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
@@ -1198,7 +1216,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         ListView list = listView();
         RowAdapter<MediaFiles.VideoFolder> adapter = new RowAdapter<>(rows, (row, vf) -> {
             row.setIcon(music ? R.drawable.ic_playlist : R.drawable.ic_folder, Ui.paletteColor(this, vf.dir.getAbsolutePath()));
-            row.title.setText(isInternalRoot(vf.dir) ? "Internal storage" : vf.dir.getName());
+            row.title.setText(isInternalRoot(vf.dir) ? tr("Internal storage") : vf.dir.getName());
             row.sub.setSingleLine(false);
             row.sub.setMaxLines(3);
             row.sub.setText(vf.dir.getAbsolutePath());
@@ -1252,12 +1270,12 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), 0, dp(12), dp(6));
-        ImageButton back = iconButton(R.drawable.ic_back, "Back");
+        ImageButton back = iconButton(R.drawable.ic_back, tr("Back"));
         back.setOnClickListener(v -> closeVideoFolder());
         bar.addView(back);
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
-        TextView name = Ui.text(this, isInternalRoot(dir) ? "Internal storage" : dir.getName(), 17, Ui.paletteColor(this, dir.getAbsolutePath()));
+        TextView name = Ui.text(this, isInternalRoot(dir) ? tr("Internal storage") : dir.getName(), 17, Ui.paletteColor(this, dir.getAbsolutePath()));
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         name.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1269,7 +1287,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         bar.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         final List<File> media = folderMedia(dir);
         if (!media.isEmpty()) {
-            TextView playAll = Ui.button(this, "▶ Play folder", true);
+            TextView playAll = Ui.button(this, tr("▶ Play folder"), true);
             playAll.setOnClickListener(v -> play(toItems(media), 0));
             playAll.setOnLongClickListener(v -> {
                 folderMenu(v, dir);
@@ -1296,7 +1314,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             fileMenu(v, rows.get(pos));
             return true;
         });
-        if (media.isEmpty()) box.addView(emptyText(musicKind() ? "No music in this folder any more" : "No videos in this folder any more"));
+        if (media.isEmpty()) box.addView(emptyText(musicKind() ? tr("No music in this folder any more") : tr("No videos in this folder any more")));
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         return box;
     }
@@ -1436,12 +1454,12 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), 0, dp(12), dp(6));
-        ImageButton up = iconButton(R.drawable.ic_back, "Up");
+        ImageButton up = iconButton(R.drawable.ic_back, tr("Up"));
         up.setEnabled(!atRoots);
         up.setAlpha(atRoots ? 0.3f : 1f);
         up.setOnClickListener(v -> goUp());
         bar.addView(up);
-        TextView path = Ui.text(this, atRoots ? "Storage" : prettyPath(folder), 13, getColor(R.color.text_dim));
+        TextView path = Ui.text(this, atRoots ? tr("Storage") : prettyPath(folder), 13, getColor(R.color.text_dim));
         path.setSingleLine(true);
         path.setEllipsize(TextUtils.TruncateAt.START);
         bar.addView(path, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -1450,7 +1468,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         } else {
             List<MediaItem> here = MediaFiles.folderItems(folder, prefs.filter());
             if (!here.isEmpty()) {
-                TextView playAll = Ui.button(this, "▶ Play folder", true);
+                TextView playAll = Ui.button(this, tr("▶ Play folder"), true);
                 playAll.setOnClickListener(v -> play(here, 0));
                 playAll.setOnLongClickListener(v -> {
                     folderMenu(v, folder);
@@ -1466,7 +1484,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         RowAdapter<File> adapter = new RowAdapter<>(rows, (row, f) -> {
             if (atRoots) {
                 row.setIcon(R.drawable.ic_folder, getColor(R.color.accent));
-                row.title.setText(isInternalRoot(f) ? "Internal storage" : f.getName());
+                row.title.setText(isInternalRoot(f) ? tr("Internal storage") : f.getName());
                 row.sub.setText(f.getAbsolutePath());
                 row.trailing.setText("");
                 row.setMore(null);
@@ -1474,7 +1492,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 row.setIcon(R.drawable.ic_folder, Ui.paletteColor(this, f.getAbsolutePath()));
                 row.title.setText(f.getName());
                 String[] kids = f.list();
-                row.sub.setText(kids == null ? "" : kids.length + " items");
+                row.sub.setText(kids == null ? "" : kids.length + tr(" items"));
                 row.trailing.setText("");
                 row.setMore(v -> folderMenu(v, f));
             } else {
@@ -1520,7 +1538,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             return true;
         });
         if (entries.isEmpty()) {
-            box.addView(emptyText("No playable files in this folder"));
+            box.addView(emptyText(tr("No playable files in this folder")));
         }
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         return box;
@@ -1546,15 +1564,15 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void fileMenu(View anchor, File f) {
         boolean hidden = prefs.filter().isHidden(f);
         PopupMenu m = new PopupMenu(this, anchor, Gravity.END);
-        m.getMenu().add(0, 1, 0, "Play");
-        m.getMenu().add(0, 2, 0, "Play next in queue");
-        m.getMenu().add(0, 3, 0, "Add to queue");
-        m.getMenu().add(0, 4, 0, "Add to playlist…");
-        m.getMenu().add(0, 5, 0, "Rename…");
-        m.getMenu().add(0, 6, 0, "Share");
-        m.getMenu().add(0, 7, 0, "Details");
-        m.getMenu().add(0, 8, 0, hidden ? "Unhide" : "Hide from Astra");
-        m.getMenu().add(0, 9, 0, "Delete from device…");
+        m.getMenu().add(0, 1, 0, tr("Play"));
+        m.getMenu().add(0, 2, 0, tr("Play next in queue"));
+        m.getMenu().add(0, 3, 0, tr("Add to queue"));
+        m.getMenu().add(0, 4, 0, tr("Add to playlist…"));
+        m.getMenu().add(0, 5, 0, tr("Rename…"));
+        m.getMenu().add(0, 6, 0, tr("Share"));
+        m.getMenu().add(0, 7, 0, tr("Details"));
+        m.getMenu().add(0, 8, 0, hidden ? tr("Unhide") : tr("Hide from Astra"));
+        m.getMenu().add(0, 9, 0, tr("Delete from device…"));
         m.setOnMenuItemClickListener(i -> {
             MediaItem it = MediaItem.file(f);
             switch (i.getItemId()) {
@@ -1562,7 +1580,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 case 2:
                     if (service != null && service.current() != null) {
                         service.playNext(Collections.singletonList(it));
-                        Ui.toast(this, "Plays next");
+                        Ui.toast(this, tr("Plays next"));
                     } else {
                         enqueue(Collections.singletonList(it));
                     }
@@ -1574,7 +1592,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 case 7: FileActions.details(this, f); break;
                 case 8:
                     FileActions.setHidden(prefs, f, !hidden);
-                    Ui.toast(this, hidden ? "Shown again" : "Hidden. Undo in Files settings › Hidden items.");
+                    Ui.toast(this, hidden ? tr("Shown again") : tr("Hidden. Undo in Files settings › Hidden items."));
                     filterChanged();
                     break;
                 default:
@@ -1589,16 +1607,16 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void folderMenu(View anchor, File dir) {
         boolean hidden = prefs.filter().isHidden(dir);
         PopupMenu m = new PopupMenu(this, anchor, Gravity.END);
-        m.getMenu().add(0, 1, 0, "Play folder");
-        m.getMenu().add(0, 2, 0, "Shuffle folder");
-        m.getMenu().add(0, 3, 0, "Add folder to queue");
-        m.getMenu().add(0, 4, 0, "Save folder as playlist…");
-        m.getMenu().add(0, 5, 0, hidden ? "Unhide folder" : "Hide folder from Astra");
-        m.getMenu().add(0, 6, 0, musicKind() ? "Delete music in folder…" : "Delete videos in folder…");
+        m.getMenu().add(0, 1, 0, tr("Play folder"));
+        m.getMenu().add(0, 2, 0, tr("Shuffle folder"));
+        m.getMenu().add(0, 3, 0, tr("Add folder to queue"));
+        m.getMenu().add(0, 4, 0, tr("Save folder as playlist…"));
+        m.getMenu().add(0, 5, 0, hidden ? tr("Unhide folder") : tr("Hide folder from Astra"));
+        m.getMenu().add(0, 6, 0, musicKind() ? tr("Delete music in folder…") : tr("Delete videos in folder…"));
         m.setOnMenuItemClickListener(i -> {
             if (i.getItemId() == 5) {
                 FileActions.setHidden(prefs, dir, !hidden);
-                Ui.toast(this, hidden ? "Folder shown again" : "Folder hidden. Undo in Files settings › Hidden items.");
+                Ui.toast(this, hidden ? tr("Folder shown again") : tr("Folder hidden. Undo in Files settings › Hidden items."));
                 if (!hidden && dir.equals(folder)) {
                     folder = null;
                     prefs.setLastFolder(null);
@@ -1608,14 +1626,14 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             }
             if (i.getItemId() == 6) {
                 List<File> media = MediaFiles.mediaFiles(dir, MediaFiles.Filter.NONE, musicKind());
-                if (media.isEmpty()) Ui.toast(this, (musicKind() ? "No music directly in " : "No videos directly in ") + dir.getName());
+                if (media.isEmpty()) Ui.toast(this, (musicKind() ? tr("No music directly in ") : tr("No videos directly in ")) + dir.getName());
                 else FileActions.confirmDelete(this, media, "\"" + dir.getName() + "\"", service, this::filesChangedOnDisk);
                 return true;
             }
             List<MediaItem> items = prefs.currentView() == Prefs.FILES_BROWSE
                     ? MediaFiles.folderItems(dir, prefs.filter()) : toItems(folderMedia(dir));
             if (items.isEmpty()) {
-                Ui.toast(this, "No playable files in " + dir.getName());
+                Ui.toast(this, tr("No playable files in ") + dir.getName());
                 return true;
             }
             switch (i.getItemId()) {
@@ -1628,7 +1646,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 case 4:
                     Ui.prompt(this, "Save as playlist", "Playlist name", dir.getName(), name -> {
                         playlists.save(name, items);
-                        Ui.toast(this, "Saved \"" + name + "\" (" + items.size() + ")");
+                        Ui.toast(this, tr("Saved \"") + name + "\" (" + items.size() + ")");
                     });
                     break;
                 default: break;
@@ -1683,9 +1701,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(18), dp(4), dp(12), dp(8));
-        bar.addView(Ui.text(this, all.size() + " saved playlists", 13, getColor(R.color.text_dim)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        bar.addView(Ui.text(this, all.size() + tr(" saved playlists"), 13, getColor(R.color.text_dim)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         if (!queue.isEmpty()) {
-            TextView save = Ui.button(this, "Save queue", false);
+            TextView save = Ui.button(this, tr("Save queue"), false);
             save.setOnClickListener(v -> Ui.prompt(this, "Save queue as playlist", "Playlist name", "", name -> {
                 playlists.save(name, queue);
                 CacheService.onAddedToPlaylist(this, queue);
@@ -1693,7 +1711,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             }));
             bar.addView(save);
         }
-        TextView add = Ui.button(this, "+ New", true);
+        TextView add = Ui.button(this, tr("+ New"), true);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         alp.setMarginStart(dp(8));
         add.setOnClickListener(v -> Ui.prompt(this, "New playlist", "Playlist name", "", name -> {
@@ -1714,22 +1732,22 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         RowAdapter<Object> overview = new RowAdapter<>(rows, (row, o) -> {
             if ("offline".equals(o)) {
                 row.setIcon(R.drawable.ic_save, getColor(R.color.c_orange));
-                row.title.setText("⬇ Offline videos");
+                row.title.setText(tr("⬇ Offline videos"));
                 long bytes = 0;
                 for (YouTubeCache.Entry e : offlineEntries) bytes += e.bytes;
-                row.sub.setText(offlineEntries.size() + (offlineEntries.size() == 1 ? " video" : " videos")
-                        + " · " + YouTubeCache.Entry.formatBytes(bytes) + " · plays without a connection");
+                row.sub.setText(offlineEntries.size() + (offlineEntries.size() == 1 ? tr(" video") : tr(" videos"))
+                        + " · " + YouTubeCache.Entry.formatBytes(bytes) + tr(" · plays without a connection"));
             } else if (o instanceof String) {
                 row.setIcon(R.drawable.ic_play, getColor(R.color.accent));
-                row.title.setText("Now playing queue");
-                row.sub.setText(queue.size() + (queue.size() == 1 ? " item · " : " items · ") + new String[]{"play once", "repeat file", "repeat all"}[service.repeatMode()] + (service.shuffle() ? " · shuffle" : ""));
+                row.title.setText(tr("Now playing queue"));
+                row.sub.setText(queue.size() + (queue.size() == 1 ? tr(" item · ") : tr(" items · ")) + new String[]{"play once", "repeat file", "repeat all"}[service.repeatMode()] + (service.shuffle() ? tr(" · shuffle") : ""));
             } else {
                 PlaylistStore.Playlist p = (PlaylistStore.Playlist) o;
                 row.setIcon(R.drawable.ic_playlist, Ui.paletteColor(this, p.name));
                 row.title.setText(p.name);
                 int offline = cachedCount(p.items);
-                row.sub.setText(p.items.size() + (p.items.size() == 1 ? " item" : " items")
-                        + (offline > 0 ? "  ·  ⬇ " + offline + " offline" : ""));
+                row.sub.setText(p.items.size() + (p.items.size() == 1 ? tr(" item") : tr(" items"))
+                        + (offline > 0 ? "  ·  ⬇ " + offline + tr(" offline") : ""));
             }
             row.trailing.setText("");
         });
@@ -1751,11 +1769,11 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             if (!(o instanceof PlaylistStore.Playlist)) return false;
             PlaylistStore.Playlist p = (PlaylistStore.Playlist) o;
             PopupMenu m = new PopupMenu(this, v, Gravity.END);
-            m.getMenu().add(0, 1, 0, "Play");
-            m.getMenu().add(0, 2, 0, "Rename…");
-            m.getMenu().add(0, 3, 0, "Delete playlist");
-            if (hasYouTube(p.items)) m.getMenu().add(0, 4, 0, "Cache YouTube videos for offline…");
-            if (cachedCount(p.items) > 0) m.getMenu().add(0, 5, 0, "Delete offline copies…");
+            m.getMenu().add(0, 1, 0, tr("Play"));
+            m.getMenu().add(0, 2, 0, tr("Rename…"));
+            m.getMenu().add(0, 3, 0, tr("Delete playlist"));
+            if (hasYouTube(p.items)) m.getMenu().add(0, 4, 0, tr("Cache YouTube videos for offline…"));
+            if (cachedCount(p.items) > 0) m.getMenu().add(0, 5, 0, tr("Delete offline copies…"));
             m.setOnMenuItemClickListener(i -> {
                 if (i.getItemId() == 4) {
                     chooseCacheHeight(p.items);
@@ -1777,7 +1795,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             m.show();
             return true;
         });
-        if (rows.isEmpty()) box.addView(emptyText("No playlists yet.\nLong-press a file or folder and choose \"Add to playlist\", or save the queue from the player menu.\nYouTube playlists are in the YouTube tab."));
+        if (rows.isEmpty()) box.addView(emptyText(tr("No playlists yet.\nLong-press a file or folder and choose \"Add to playlist\", or save the queue from the player menu.\nYouTube playlists are in the YouTube tab.")));
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         return box;
     }
@@ -1801,18 +1819,18 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), 0, dp(12), dp(8));
-        ImageButton back = iconButton(R.drawable.ic_back, "Back");
+        ImageButton back = iconButton(R.drawable.ic_back, tr("Back"));
         back.setOnClickListener(v -> { openOffline = false; showTab(tab); });
         if (!inSection) bar.addView(back);
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
-        TextView name = Ui.text(this, "⬇ Offline videos", 17, getColor(R.color.c_orange));
+        TextView name = Ui.text(this, tr("⬇ Offline videos"), 17, getColor(R.color.c_orange));
         name.setTypeface(Typeface.DEFAULT_BOLD);
         names.addView(name);
-        names.addView(Ui.text(this, items.size() + (items.size() == 1 ? " video · " : " videos · ")
+        names.addView(Ui.text(this, items.size() + (items.size() == 1 ? tr(" video · ") : tr(" videos · "))
                 + YouTubeCache.Entry.formatBytes(st.totalBytes()), 12, getColor(R.color.text_dim)));
         bar.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        ImageButton manage = iconButton(R.drawable.ic_delete, "Manage offline copies");
+        ImageButton manage = iconButton(R.drawable.ic_delete, tr("Manage offline copies"));
         manage.setOnClickListener(v -> manageCache());
         bar.addView(manage);
         box.addView(bar);
@@ -1820,18 +1838,18 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         if (!items.isEmpty()) {
             LinearLayout actions = new LinearLayout(this);
             actions.setPadding(dp(14), 0, dp(14), dp(8));
-            TextView playAll = Ui.button(this, "▶ Play all", true);
+            TextView playAll = Ui.button(this, tr("▶ Play all"), true);
             playAll.setOnClickListener(v -> play(items, 0));
-            TextView shuffle = Ui.button(this, "Shuffle", false);
+            TextView shuffle = Ui.button(this, tr("Shuffle"), false);
             shuffle.setOnClickListener(v -> {
                 List<MediaItem> sh = new ArrayList<>(items);
                 Collections.shuffle(sh);
                 play(sh, 0);
             });
-            TextView save = Ui.button(this, "Save as playlist", false);
+            TextView save = Ui.button(this, tr("Save as playlist"), false);
             save.setOnClickListener(v -> Ui.prompt(this, "Save as playlist", "Playlist name", "Offline videos", n -> {
                 playlists.save(n, items);
-                Ui.toast(this, "Saved \"" + n + "\"");
+                Ui.toast(this, tr("Saved \"") + n + "\"");
             }));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
             lp.setMarginEnd(dp(6));
@@ -1849,10 +1867,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         list.setOnItemLongClickListener((p, v, pos, id) -> {
             MediaItem m = items.get(pos);
             PopupMenu pm = new PopupMenu(this, v, Gravity.END);
-            pm.getMenu().add(0, 1, 0, "Play from here");
-            pm.getMenu().add(0, 2, 0, "Add to queue");
-            pm.getMenu().add(0, 3, 0, "Add to playlist…");
-            pm.getMenu().add(0, 4, 0, "Delete offline copy");
+            pm.getMenu().add(0, 1, 0, tr("Play from here"));
+            pm.getMenu().add(0, 2, 0, tr("Add to queue"));
+            pm.getMenu().add(0, 3, 0, tr("Add to playlist…"));
+            pm.getMenu().add(0, 4, 0, tr("Delete offline copy"));
             pm.setOnMenuItemClickListener(it -> {
                 switch (it.getItemId()) {
                     case 1: play(items, pos); break;
@@ -1860,7 +1878,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                     case 3: addToPlaylist(Collections.singletonList(m)); break;
                     default:
                         deleteCached(Collections.singletonList(m));
-                        Ui.toast(this, "Offline copy deleted");
+                        Ui.toast(this, tr("Offline copy deleted"));
                         showTab(tab);
                         break;
                 }
@@ -1869,7 +1887,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             pm.show();
             return true;
         });
-        if (items.isEmpty()) box.addView(emptyText("No offline videos yet.\nCache a playlist, long-press a YouTube result, or turn on Auto-cache in Settings."));
+        if (items.isEmpty()) box.addView(emptyText(tr("No offline videos yet.\nCache a playlist, long-press a YouTube result, or turn on Auto-cache in Settings.")));
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         return box;
     }
@@ -1879,19 +1897,19 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         int offline = p == null ? 0 : cachedCount(p.items);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.addView(Ui.text(this, "\"" + name + "\" will be removed. The media files are not touched.", 14, getColor(R.color.text)));
+        box.addView(Ui.text(this, "\"" + name + tr("\" will be removed. The media files are not touched."), 14, getColor(R.color.text)));
         android.widget.CheckBox alsoCache = new android.widget.CheckBox(this);
-        alsoCache.setText("Also delete its " + offline + " offline YouTube " + (offline == 1 ? "copy" : "copies"));
+        alsoCache.setText(tr("Also delete its ") + offline + tr(" offline YouTube ") + (offline == 1 ? tr("copy") : tr("copies")));
         alsoCache.setTextColor(getColor(R.color.text));
         if (offline > 0) box.addView(alsoCache);
-        Ui.dialog(this).setTitle("Delete playlist?").setView(Ui.padded(this, box))
-                .setPositiveButton("Delete", (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Delete playlist?")).setView(Ui.padded(this, box))
+                .setPositiveButton(tr("Delete"), (d, w) -> {
                     if (alsoCache.isChecked() && p != null) deleteCached(p.items);
                     playlists.delete(name);
                     openPlaylist = null;
                     showTab(tab);
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
@@ -1901,29 +1919,29 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), 0, dp(12), dp(8));
-        ImageButton back = iconButton(R.drawable.ic_back, "Back");
+        ImageButton back = iconButton(R.drawable.ic_back, tr("Back"));
         back.setOnClickListener(v -> { openPlaylist = null; showTab(tab); });
         bar.addView(back);
         TextView name = Ui.text(this, p.name, 17, getColor(R.color.text));
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         bar.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        ImageButton del = iconButton(R.drawable.ic_delete, "Delete playlist");
+        ImageButton del = iconButton(R.drawable.ic_delete, tr("Delete playlist"));
         del.setOnClickListener(v -> confirmDelete(p.name));
         bar.addView(del);
         box.addView(bar);
 
         LinearLayout actions = new LinearLayout(this);
         actions.setPadding(dp(14), 0, dp(14), dp(8));
-        TextView playAll = Ui.button(this, "▶ Play all", true);
+        TextView playAll = Ui.button(this, tr("▶ Play all"), true);
         playAll.setOnClickListener(v -> play(p.items, 0));
-        TextView shuffle = Ui.button(this, "Shuffle", false);
+        TextView shuffle = Ui.button(this, tr("Shuffle"), false);
         shuffle.setOnClickListener(v -> {
             List<MediaItem> s = new ArrayList<>(p.items);
             Collections.shuffle(s);
             play(s, 0);
         });
-        TextView queue = Ui.button(this, "Add to queue", false);
+        TextView queue = Ui.button(this, tr("Add to queue"), false);
         queue.setOnClickListener(v -> enqueue(p.items));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         lp.setMarginEnd(dp(6));
@@ -1939,14 +1957,14 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             cacheStatus = Ui.text(this, "", 12, getColor(R.color.text_dim));
             cacheStatus.setMaxLines(2);
             offline.addView(cacheStatus, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            TextView cache = Ui.button(this, "⬇ Cache offline", false);
+            TextView cache = Ui.button(this, tr("⬇ Cache offline"), false);
             cache.setOnClickListener(v -> chooseCacheHeight(p.items));
             offline.addView(cache);
-            TextView drop = Ui.button(this, "Delete offline", false);
+            TextView drop = Ui.button(this, tr("Delete offline"), false);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             dlp.setMarginStart(dp(6));
             drop.setOnClickListener(v -> {
-                if (cachedCount(p.items) == 0) Ui.toast(this, "Nothing from this playlist is cached");
+                if (cachedCount(p.items) == 0) Ui.toast(this, tr("Nothing from this playlist is cached"));
                 else confirmDeleteCached(p.items, "\"" + p.name + "\"");
             });
             offline.addView(drop, dlp);
@@ -1962,9 +1980,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         list.setOnItemClickListener((parent, v, pos, id) -> play(p.items, pos));
         list.setOnItemLongClickListener((parent, v, pos, id) -> {
             PopupMenu m = new PopupMenu(this, v, Gravity.END);
-            m.getMenu().add(0, 1, 0, "Play from here");
-            m.getMenu().add(0, 2, 0, "Add to queue");
-            m.getMenu().add(0, 3, 0, "Remove from playlist");
+            m.getMenu().add(0, 1, 0, tr("Play from here"));
+            m.getMenu().add(0, 2, 0, tr("Add to queue"));
+            m.getMenu().add(0, 3, 0, tr("Remove from playlist"));
             addCacheMenuItems(m, p.items.get(pos));
             m.setOnMenuItemClickListener(i -> {
                 if (handleCacheMenuItem(i.getItemId(), p.items.get(pos))) return true;
@@ -1979,7 +1997,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             m.show();
             return true;
         });
-        if (p.items.isEmpty()) box.addView(emptyText("This playlist is empty.\nLong-press files or YouTube results to add them."));
+        if (p.items.isEmpty()) box.addView(emptyText(tr("This playlist is empty.\nLong-press files or YouTube results to add them.")));
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         return box;
     }
@@ -2033,8 +2051,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
     private void addCacheMenuItems(PopupMenu m, MediaItem it) {
         if (it.kind != MediaItem.YOUTUBE || YouTubeCache.videoId(it.uri) == null) return;
-        m.getMenu().add(0, 90, 0, "Cache for offline…");
-        if (cachedEntry(it) != null) m.getMenu().add(0, 91, 0, "Delete offline copy");
+        m.getMenu().add(0, 90, 0, tr("Cache for offline…"));
+        if (cachedEntry(it) != null) m.getMenu().add(0, 91, 0, tr("Delete offline copy"));
     }
 
     private boolean handleCacheMenuItem(int id, MediaItem it) {
@@ -2044,7 +2062,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         }
         if (id == 91) {
             deleteCached(Collections.singletonList(it));
-            Ui.toast(this, "Offline copy deleted");
+            Ui.toast(this, tr("Offline copy deleted"));
             onCacheChanged();
             return true;
         }
@@ -2056,15 +2074,15 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         List<MediaItem> yt = new ArrayList<>();
         for (MediaItem m : items) if (m.kind == MediaItem.YOUTUBE && YouTubeCache.videoId(m.uri) != null) yt.add(m);
         if (yt.isEmpty()) {
-            Ui.toast(this, "No YouTube videos to cache here");
+            Ui.toast(this, tr("No YouTube videos to cache here"));
             return;
         }
         Runnable pick = () -> {
             int h = prefs.effectiveCacheHeight();
             int added = CacheService.enqueue(this, yt, h);
-            if (added == 0) Ui.toast(this, "Already cached at " + h + "p");
-            else Ui.toast(this, "Caching " + added + (added == 1 ? " video" : " videos") + " at up to " + h + "p"
-                    + (prefs.cacheWifiOnly() ? " on Wi-Fi" : "") + " · change quality in Settings");
+            if (added == 0) Ui.toast(this, tr("Already cached at ") + h + "p");
+            else Ui.toast(this, tr("Caching ") + added + (added == 1 ? tr(" video") : tr(" videos")) + tr(" at up to ") + h + "p"
+                    + (prefs.cacheWifiOnly() ? tr(" on Wi-Fi") : "") + tr(" · change quality in Settings"));
             onCacheChanged();
         };
         withCacheNotice(pick);
@@ -2076,16 +2094,16 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             next.run();
             return;
         }
-        Ui.dialog(this).setTitle("Offline cache")
-                .setMessage("Astra keeps a private copy inside the app, so you can watch later without streaming.\n\n"
-                        + "Copies stay in Astra: they are not saved to your gallery, cannot be shared and are removed with the app. "
-                        + "Live streams cannot be cached. Downloads run on Wi-Fi only unless you change it in Settings.\n\n"
-                        + "Only cache videos you are allowed to keep offline; YouTube's terms apply.")
-                .setPositiveButton("Continue", (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Offline cache"))
+                .setMessage(tr("Astra keeps a private copy inside the app, so you can watch later without streaming.\n\n")
+                        + tr("Copies stay in Astra: they are not saved to your gallery, cannot be shared and are removed with the app. ")
+                        + tr("Live streams cannot be cached. Downloads run on Wi-Fi only unless you change it in Settings.\n\n")
+                        + tr("Only cache videos you are allowed to keep offline; YouTube's terms apply."))
+                .setPositiveButton(tr("Continue"), (d, w) -> {
                     prefs.setCacheNoticeShown();
                     next.run();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
@@ -2113,7 +2131,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         Ui.confirm(this, "Delete offline copies?", n + (n == 1 ? " cached video" : " cached videos") + " of " + what
                 + " (" + YouTubeCache.Entry.formatBytes(bytes) + ") will be removed. The playlist stays.", "Delete", () -> {
             deleteCached(items);
-            Ui.toast(this, "Offline copies deleted");
+            Ui.toast(this, tr("Offline copies deleted"));
             onCacheChanged();
         });
     }
@@ -2123,9 +2141,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         YouTubeCache st = CacheService.store(this);
         final List<YouTubeCache.Entry> rows = st.all();
         if (rows.isEmpty()) {
-            Ui.dialog(this).setTitle("Offline cache")
-                    .setMessage("Nothing is cached. Open a playlist with YouTube videos and tap \"⬇ Cache offline\", long-press a YouTube result, or turn on Auto-cache.")
-                    .setPositiveButton("OK", null).show();
+            Ui.dialog(this).setTitle(tr("Offline cache"))
+                    .setMessage(tr("Nothing is cached. Open a playlist with YouTube videos and tap \"⬇ Cache offline\", long-press a YouTube result, or turn on Auto-cache."))
+                    .setPositiveButton(tr("OK"), null).show();
             return;
         }
         ListView list = listView();
@@ -2138,20 +2156,20 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             row.title.setText(e.title == null ? e.id : e.title);
             String ago = android.text.format.DateUtils.getRelativeTimeSpanString(e.cachedAt, System.currentTimeMillis(),
                     android.text.format.DateUtils.MINUTE_IN_MILLIS, android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE).toString();
-            row.sub.setText((e.height > 0 ? e.height + "p" : "audio") + " · " + YouTubeCache.Entry.formatBytes(e.bytes) + " · " + ago);
+            row.sub.setText((e.height > 0 ? e.height + "p" : tr("audio")) + " · " + YouTubeCache.Entry.formatBytes(e.bytes) + " · " + ago);
             row.trailing.setText(e.durationMs > 0 ? MediaFiles.formatTime(e.durationMs) : "");
             row.setMore(v -> {
                 CacheService.forget(this, e.id);
                 st.delete(e.id);
                 rows.remove(e);
                 adapter[0].notifyDataSetChanged();
-                Ui.toast(this, "Deleted offline copy");
+                Ui.toast(this, tr("Deleted offline copy"));
                 if (dialog[0] != null) dialog[0].setTitle(cacheManagerTitle(st, rows.size()));
                 if (rows.isEmpty() && dialog[0] != null) dialog[0].dismiss();
                 onCacheChanged();
             });
             row.more.setImageResource(R.drawable.ic_delete);
-            row.more.setContentDescription("Delete offline copy");
+            row.more.setContentDescription(tr("Delete offline copy"));
         });
         list.setAdapter(adapter[0]);
         list.setOnItemClickListener((p, v, pos, id) -> {
@@ -2161,15 +2179,15 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         });
         list.setMinimumHeight(dp(360));
         dialog[0] = Ui.dialog(this).setTitle(cacheManagerTitle(st, rows.size())).setView(list)
-                .setNeutralButton("Delete all", (d, w) -> Ui.confirm(this, "Delete all offline copies?",
+                .setNeutralButton(tr("Delete all"), (d, w) -> Ui.confirm(this, "Delete all offline copies?",
                         rows.size() + (rows.size() == 1 ? " video" : " videos") + " (" + YouTubeCache.Entry.formatBytes(st.totalBytes()) + ") will be removed.",
                         "Delete all", () -> {
                             CacheService.cancelAll(this);
                             int n = st.deleteAll();
-                            Ui.toast(this, "Deleted " + n + (n == 1 ? " video" : " videos"));
+                            Ui.toast(this, tr("Deleted ") + n + (n == 1 ? tr(" video") : tr(" videos")));
                             onCacheChanged();
                         }))
-                .setPositiveButton("Close", null)
+                .setPositiveButton(tr("Close"), null)
                 .show();
     }
 
@@ -2223,10 +2241,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     /** Saves a YouTube playlist link as an Astra playlist (first 500 videos). */
     private void importYouTubePlaylist(String url) {
         if (!YouTube.isPlaylistUrl(url)) {
-            Ui.toast(this, "That is not a YouTube playlist link");
+            Ui.toast(this, tr("That is not a YouTube playlist link"));
             return;
         }
-        Ui.toast(this, "Reading playlist…");
+        Ui.toast(this, tr("Reading playlist…"));
         worker.execute(() -> {
             try {
                 YouTube.ImportedPlaylist ip = YouTube.importPlaylist(url, 500);
@@ -2236,13 +2254,13 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                     for (int k = 2; playlists.get(name) != null; k++) name = ip.name + " (" + k + ")";
                     playlists.save(name, ip.items);
                     CacheService.onAddedToPlaylist(this, ip.items);
-                    Ui.toast(this, "Imported " + ip.items.size() + " videos" + (ip.truncated ? " (first 500)" : ""));
+                    Ui.toast(this, tr("Imported ") + ip.items.size() + tr(" videos") + (ip.truncated ? tr(" (first 500)") : ""));
                     ytSection = 2;
                     openPlaylist = name;
                     showTab(TAB_YOUTUBE);
                 });
             } catch (Exception e) {
-                main.post(() -> Ui.toast(this, "Could not read playlist: " + (e instanceof java.io.IOException ? "check your connection" : String.valueOf(e.getMessage()))));
+                main.post(() -> Ui.toast(this, tr("Could not read playlist: ") + (e instanceof java.io.IOException ? tr("check your connection") : String.valueOf(e.getMessage()))));
             }
         });
     }
@@ -2260,9 +2278,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         box.addView(url);
         LinearLayout row = new LinearLayout(this);
         row.setPadding(0, dp(10), 0, dp(6));
-        TextView playBtn = Ui.button(this, "▶ Play", true);
-        TextView queueBtn = Ui.button(this, "Add to queue", false);
-        TextView saveBtn = Ui.button(this, "Add to playlist", false);
+        TextView playBtn = Ui.button(this, tr("▶ Play"), true);
+        TextView queueBtn = Ui.button(this, tr("Add to queue"), false);
+        TextView saveBtn = Ui.button(this, tr("Add to playlist"), false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         lp.setMarginEnd(dp(6));
         row.addView(playBtn, lp);
@@ -2272,7 +2290,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         box.addView(row);
         Runnable go = () -> {
             String u = url.getText().toString().trim();
-            if (!validUrl(u)) { Ui.toast(this, "Enter a http(s), rtsp, rtmp, mms or udp address"); return; }
+            if (!validUrl(u)) { Ui.toast(this, tr("Enter a http(s), rtsp, rtmp, mms or udp address")); return; }
             hideKeyboard(url);
             if (YouTube.isPlaylistUrl(u)) {
                 importYouTubePlaylist(u);
@@ -2293,10 +2311,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             String u = url.getText().toString().trim();
             if (validUrl(u)) addToPlaylist(Collections.singletonList(MediaItem.fromUrl(u)));
         });
-        TextView hint = Ui.text(this, "Plays HTTP files, HLS, DASH, RTSP/RTMP and YouTube links. Long-press a recent address for more.", 12, getColor(R.color.text_dim));
+        TextView hint = Ui.text(this, tr("Plays HTTP files, HLS, DASH, RTSP/RTMP and YouTube links. Long-press a recent address for more."), 12, getColor(R.color.text_dim));
         hint.setPadding(dp(2), dp(4), 0, dp(10));
         box.addView(hint);
-        box.addView(Ui.text(this, "Recent", 13, getColor(R.color.accent)));
+        box.addView(Ui.text(this, tr("Recent"), 13, getColor(R.color.accent)));
 
         List<String> history = prefs.history();
         ListView list = listView();
@@ -2311,10 +2329,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         list.setOnItemLongClickListener((p, v, pos, id) -> {
             String h = history.get(pos);
             PopupMenu m = new PopupMenu(this, v, Gravity.END);
-            m.getMenu().add(0, 1, 0, "Edit address");
-            m.getMenu().add(0, 2, 0, "Add to queue");
-            m.getMenu().add(0, 3, 0, "Add to playlist…");
-            m.getMenu().add(0, 4, 0, "Remove from recent");
+            m.getMenu().add(0, 1, 0, tr("Edit address"));
+            m.getMenu().add(0, 2, 0, tr("Add to queue"));
+            m.getMenu().add(0, 3, 0, tr("Add to playlist…"));
+            m.getMenu().add(0, 4, 0, tr("Remove from recent"));
             m.setOnMenuItemClickListener(i -> {
                 switch (i.getItemId()) {
                     case 1: url.setText(h); url.setSelection(h.length()); break;
@@ -2359,7 +2377,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         outer.setOrientation(LinearLayout.VERTICAL);
         LinearLayout chips = new LinearLayout(this);
         chips.setPadding(dp(14), 0, dp(14), dp(8));
-        String[] labels = {"Search", "⬇ Offline", "Playlists"};
+        String[] labels = {tr("Search"), tr("⬇ Offline"), tr("Playlists")};
         int[] colors = {getColor(R.color.c_rose), getColor(R.color.c_orange), getColor(R.color.c_violet)};
         for (int k = 0; k < labels.length; k++) {
             TextView chip = Ui.text(this, labels[k], 14, 0);
@@ -2395,9 +2413,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(18), dp(2), dp(12), dp(8));
-        bar.addView(Ui.text(this, yt.size() + (yt.size() == 1 ? " YouTube playlist" : " YouTube playlists"), 13, getColor(R.color.text_dim)),
+        bar.addView(Ui.text(this, yt.size() + (yt.size() == 1 ? tr(" YouTube playlist") : tr(" YouTube playlists")), 13, getColor(R.color.text_dim)),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView imp = Ui.button(this, "+ Import playlist link", true);
+        TextView imp = Ui.button(this, tr("+ Import playlist link"), true);
         imp.setOnClickListener(v -> Ui.prompt(this, "Import YouTube playlist", "Playlist link (youtube.com/playlist?list=…)", "", this::importYouTubePlaylist));
         bar.addView(imp);
         box.addView(bar);
@@ -2406,8 +2424,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             row.setIcon(R.drawable.ic_playlist, Ui.paletteColor(this, p.name));
             row.title.setText(p.name);
             int offline = cachedCount(p.items);
-            row.sub.setText(p.items.size() + (p.items.size() == 1 ? " video" : " videos")
-                    + (offline > 0 ? "  ·  ⬇ " + offline + " offline" : ""));
+            row.sub.setText(p.items.size() + (p.items.size() == 1 ? tr(" video") : tr(" videos"))
+                    + (offline > 0 ? "  ·  ⬇ " + offline + tr(" offline") : ""));
             row.trailing.setText("");
         });
         list.setAdapter(adapter);
@@ -2419,11 +2437,11 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         list.setOnItemLongClickListener((parent, v, pos, id) -> {
             PlaylistStore.Playlist p = yt.get(pos);
             PopupMenu m = new PopupMenu(this, v, Gravity.END);
-            m.getMenu().add(0, 1, 0, "Play");
-            m.getMenu().add(0, 2, 0, "Cache for offline");
-            if (cachedCount(p.items) > 0) m.getMenu().add(0, 3, 0, "Delete offline copies…");
-            m.getMenu().add(0, 4, 0, "Rename…");
-            m.getMenu().add(0, 5, 0, "Delete playlist");
+            m.getMenu().add(0, 1, 0, tr("Play"));
+            m.getMenu().add(0, 2, 0, tr("Cache for offline"));
+            if (cachedCount(p.items) > 0) m.getMenu().add(0, 3, 0, tr("Delete offline copies…"));
+            m.getMenu().add(0, 4, 0, tr("Rename…"));
+            m.getMenu().add(0, 5, 0, tr("Delete playlist"));
             m.setOnMenuItemClickListener(i -> {
                 switch (i.getItemId()) {
                     case 1: play(p.items, 0); break;
@@ -2443,7 +2461,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             m.show();
             return true;
         });
-        if (yt.isEmpty()) box.addView(emptyText("No YouTube playlists yet.\nImport a playlist link, or long-press a search result and choose \"Add to playlist\"."));
+        if (yt.isEmpty()) box.addView(emptyText(tr("No YouTube playlists yet.\nImport a playlist link, or long-press a search result and choose \"Add to playlist\".")));
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         return box;
     }
@@ -2454,10 +2472,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         box.setPadding(dp(14), 0, dp(14), 0);
         LinearLayout searchRow = new LinearLayout(this);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
-        EditText q = Ui.input(this, "Search YouTube", ytQuery);
+        EditText q = Ui.input(this, tr("Search YouTube"), ytQuery);
         q.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         searchRow.addView(q, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        ImageButton go = iconButton(R.drawable.ic_search, "Search");
+        ImageButton go = iconButton(R.drawable.ic_search, tr("Search"));
         go.setBackgroundResource(R.drawable.bg_play);
         go.setImageTintList(ColorStateList.valueOf(0xFF101013));
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(44), dp(44));
@@ -2486,7 +2504,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             return true;
         });
 
-        TextView note = Ui.text(this, "No account and no API key. Long-press a video, or open a playlist, to cache it for offline viewing. Paste a playlist link to import it.", 12, getColor(R.color.text_dim));
+        TextView note = Ui.text(this, tr("No account and no API key. Long-press a video, or open a playlist, to cache it for offline viewing. Paste a playlist link to import it."), 12, getColor(R.color.text_dim));
         note.setPadding(dp(2), dp(6), 0, dp(6));
         box.addView(note);
 
@@ -2509,7 +2527,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             return true;
         });
         if (ytPage != null && ytPage.hasMore()) {
-            TextView more = Ui.button(this, ytLoading ? "Loading…" : "More results", false);
+            TextView more = Ui.button(this, ytLoading ? tr("Loading…") : tr("More results"), false);
             more.setOnClickListener(v -> loadMore());
             FrameLayout f = new FrameLayout(this);
             f.setPadding(0, dp(8), 0, dp(16));
@@ -2565,7 +2583,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             } catch (Exception e) {
                 main.post(() -> {
                     ytLoading = false;
-                    Ui.toast(this, "Could not load more results");
+                    Ui.toast(this, tr("Could not load more results"));
                 });
             }
         });

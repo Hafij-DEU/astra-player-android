@@ -1,5 +1,7 @@
 package com.hafij.astraplayer;
 
+import static com.hafij.astraplayer.InterfaceLanguage.tr;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -50,6 +52,11 @@ import java.util.concurrent.Executors;
  * (background audio, picture-in-picture, media notification).
  */
 public class PlaybackService extends Service implements MediaPlayer.EventListener {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(InterfaceLanguage.wrap(base));
+    }
+
     private static final String TAG = "AstraPlayback";
 
     public static final int REPEAT_ONCE = 0;
@@ -1078,7 +1085,7 @@ public class PlaybackService extends Service implements MediaPlayer.EventListene
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_play)
                 .setContentTitle(currentTitle)
-                .setContentText(resolving ? "Loading…" : currentArtist)
+                .setContentText(resolving ? tr("Loading…") : currentArtist)
                 .setContentIntent(content)
                 .setDeleteIntent(serviceIntent(ACTION_STOP, 4))
                 .setOngoing(playing)

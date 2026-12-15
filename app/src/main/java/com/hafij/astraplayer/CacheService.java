@@ -1,5 +1,7 @@
 package com.hafij.astraplayer;
 
+import static com.hafij.astraplayer.InterfaceLanguage.tr;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -33,6 +35,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * kept in preferences, so it continues after the app or phone restarts.
  */
 public class CacheService extends Service {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(InterfaceLanguage.wrap(base));
+    }
+
     private static final String TAG = "AstraCache";
     public static final String ACTION_START = "com.hafij.astraplayer.CACHE_START";
     public static final String ACTION_CANCEL = "com.hafij.astraplayer.CACHE_CANCEL";
@@ -241,7 +248,7 @@ public class CacheService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Offline cache", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel ch = new NotificationChannel(CHANNEL, tr("Offline cache"), NotificationManager.IMPORTANCE_LOW);
         ch.setShowBadge(false);
         getSystemService(NotificationManager.class).createNotificationChannel(ch);
     }
@@ -338,7 +345,7 @@ public class CacheService extends Service {
             getSystemService(NotificationManager.class).notify(NOTIFICATION_ID,
                     new Notification.Builder(this, CHANNEL)
                             .setSmallIcon(R.drawable.ic_save)
-                            .setContentTitle("Offline cache")
+                            .setContentTitle(tr("Offline cache"))
                             .setContentText(text)
                             .setContentIntent(openApp())
                             .setAutoCancel(true)

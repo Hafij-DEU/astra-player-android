@@ -70,7 +70,7 @@
         android:layout_gravity="center"
         android:layout_marginTop="64dp"
         android:gravity="center"
-        android:text="Preparing subtitle fonts (first launch only)…"
+        android:text="@string/player_prepare_subtitles"
         android:textColor="@color/text_dim"
         android:textSize="13sp"
         android:visibility="gone" />
@@ -166,7 +166,7 @@
                 android:gravity="center"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-                android:text="Close"
+                android:text="@string/player_close"
                 android:textColor="@color/amber" />
 
             <TextView
@@ -178,7 +178,7 @@
                 android:gravity="center"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-                android:text="Next file"
+                android:text="@string/player_next_file"
                 android:textColor="#101013"
                 android:textStyle="bold" />
         </LinearLayout>

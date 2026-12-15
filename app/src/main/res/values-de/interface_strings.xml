@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_prepare_subtitles">Vorbereitung von Subtitle-Schriften (nur zum ersten Start)</string>
+    <string name="player_close">Schließen</string>
+    <string name="player_next_file">Nächste Datei</string>
+    <string name="channel_playback">Wiedergabe</string>
+</resources>

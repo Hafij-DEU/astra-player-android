@@ -1,5 +1,7 @@
 package com.hafij.astraplayer;
 
+import static com.hafij.astraplayer.InterfaceLanguage.tr;
+
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.app.PendingIntent;
@@ -139,9 +141,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
     }
 
     /** The player stays dark whatever the app theme is. */
+    private String interfaceLanguage;
+
     @Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
+        interfaceLanguage = InterfaceLanguage.preference(base);
+        super.attachBaseContext(InterfaceLanguage.wrap(base));
         Ui.applyTheme(this, Prefs.THEME_DARK);
     }
 
@@ -414,6 +419,10 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
     @Override
     protected void onResume() {
         super.onResume();
+        if (!interfaceLanguage.equals(InterfaceLanguage.preference(this))) {
+            recreate();
+            return;
+        }
         leftPip = false;
         enterImmersive();
         bumpHide();
@@ -544,7 +553,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         try {
             enterPictureInPictureMode(pipParams());
         } catch (Exception e) {
-            info("Picture-in-picture is turned off for this app in system settings");
+            info(tr("Picture-in-picture is turned off for this app in system settings"));
         }
     }
 
@@ -624,7 +633,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         }
         if (seeking) return;
         timeCurrent.setText(MediaFiles.formatTime(time));
-        timeTotal.setText(length > 0 ? MediaFiles.formatTime(length) : "LIVE");
+        timeTotal.setText(length > 0 ? MediaFiles.formatTime(length) : tr("LIVE"));
         seek.setEnabled(length > 0);
         seek.setProgress(length > 0 ? (int) (time * 1000 / length) : 0);
         if (loading.getVisibility() == View.VISIBLE && service != null && service.isPlaying()) {
@@ -682,8 +691,8 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
     @Override
     public void onRecordChanged(boolean recording, String path) {
         refreshBadges();
-        if (!recording && path != null) info("Recording saved: " + new File(path).getName());
-        else if (recording) info("Recording… tap ● REC to stop");
+        if (!recording && path != null) info(tr("Recording saved: ") + new File(path).getName());
+        else if (recording) info(tr("Recording… tap ● REC to stop"));
     }
 
     private void refreshBadges() {
@@ -734,7 +743,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         locked = l;
         btnLock.setImageResource(l ? R.drawable.ic_lock : R.drawable.ic_unlock);
         btnLock.setImageTintList(android.content.res.ColorStateList.valueOf(l ? getColor(R.color.accent) : getColor(R.color.text)));
-        info(l ? "Controls locked" : "Controls unlocked");
+        info(l ? tr("Controls locked") : tr("Controls unlocked"));
         showControls(true);
     }
 
@@ -820,12 +829,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                     WindowManager.LayoutParams lp = getWindow().getAttributes();
                     lp.screenBrightness = gestureBrightness;
                     getWindow().setAttributes(lp);
-                    info("Brightness " + Math.round(gestureBrightness * 100) + "%");
+                    info(tr("Brightness ") + Math.round(gestureBrightness * 100) + "%");
                 } else if (gestureMode == 3) {
                     int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                     gestureVolume = Math.max(0, Math.min(max, gestureVolume + dy / g.getHeight() * max * 1.2f));
                     audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(gestureVolume), 0);
-                    info("Volume " + Math.round(gestureVolume * 100 / max) + "%");
+                    info(tr("Volume ") + Math.round(gestureVolume * 100 / max) + "%");
                 }
                 return true;
             }
@@ -900,7 +909,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                 if (controlsVisible && !event.isFromSource(android.view.InputDevice.SOURCE_KEYBOARD)) return false;
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, keyCode == KeyEvent.KEYCODE_DPAD_UP ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
                 int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                info("Volume " + audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max + "%");
+                info(tr("Volume ") + audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max + "%");
                 return true;
             }
             case KeyEvent.KEYCODE_PAGE_DOWN:
@@ -917,9 +926,9 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
             case KeyEvent.KEYCODE_COMMA: shiftSubDelay(-500); return true;
             case KeyEvent.KEYCODE_PERIOD: shiftSubDelay(500); return true;
             case KeyEvent.KEYCODE_SLASH: shiftSubDelay(Long.MIN_VALUE); return true;
-            case KeyEvent.KEYCODE_LEFT_BRACKET: service.setAbA(); info("A set at " + MediaFiles.formatTime(service.abA())); refreshBadges(); return true;
-            case KeyEvent.KEYCODE_RIGHT_BRACKET: service.setAbB(); info(service.abB() >= 0 ? "A-B repeat on" : "Set A first"); refreshBadges(); return true;
-            case KeyEvent.KEYCODE_BACKSLASH: service.clearAb(); info("A-B repeat off"); refreshBadges(); return true;
+            case KeyEvent.KEYCODE_LEFT_BRACKET: service.setAbA(); info(tr("A set at ") + MediaFiles.formatTime(service.abA())); refreshBadges(); return true;
+            case KeyEvent.KEYCODE_RIGHT_BRACKET: service.setAbB(); info(service.abB() >= 0 ? tr("A-B repeat on") : tr("Set A first")); refreshBadges(); return true;
+            case KeyEvent.KEYCODE_BACKSLASH: service.clearAb(); info(tr("A-B repeat off")); refreshBadges(); return true;
             case KeyEvent.KEYCODE_E: if (ctrl) { screenshot(); return true; } break;
             case KeyEvent.KEYCODE_M: toggleMute(); return true;
             case KeyEvent.KEYCODE_S: if (!ctrl) { cycleSubtitle(); return true; } break;
@@ -938,11 +947,11 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         if (volumeBeforeMute < 0) {
             volumeBeforeMute = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
-            info("Muted");
+            info(tr("Muted"));
         } else {
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, volumeBeforeMute, 0);
             volumeBeforeMute = -1;
-            info("Sound on");
+            info(tr("Sound on"));
         }
     }
 
@@ -967,7 +976,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         labels.add("Load subtitle file…");
         labels.add("Sync: " + delayText(p.getSpuDelay()) + "  (adjust…)");
         labels.add("Style…");
-        Ui.dialog(this).setTitle("Subtitles").setItems(labels.toArray(new String[0]), (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Subtitles")).setItems(labels.toArray(new String[0]), (d, w) -> {
             int extra = w - ids.size();
             if (extra < 0) {
                 if (ids.get(w) != Integer.MIN_VALUE) p.setSpuTrack(ids.get(w));
@@ -984,24 +993,24 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
     private void cycleSubtitle() {
         MediaPlayer p = service.player();
         MediaPlayer.TrackDescription[] t = p.getSpuTracks();
-        if (t == null || t.length == 0) { info("No subtitles"); return; }
+        if (t == null || t.length == 0) { info(tr("No subtitles")); return; }
         int cur = p.getSpuTrack(), i = 0;
         for (int k = 0; k < t.length; k++) if (t[k].id == cur) i = k;
         MediaPlayer.TrackDescription n = t[(i + 1) % t.length];
         p.setSpuTrack(n.id);
-        info("Subtitles: " + (n.id == -1 ? "Off" : n.name));
+        info(tr("Subtitles: ") + (n.id == -1 ? tr("Off") : n.name));
     }
 
     private void cycleAudio() {
         MediaPlayer p = service.player();
         MediaPlayer.TrackDescription[] t = p.getAudioTracks();
-        if (t == null || t.length <= 1) { info("Only one audio track"); return; }
+        if (t == null || t.length <= 1) { info(tr("Only one audio track")); return; }
         int cur = p.getAudioTrack(), i = 0;
         for (int k = 0; k < t.length; k++) if (t[k].id == cur) i = k;
         MediaPlayer.TrackDescription n = t[(i + 1) % t.length];
         if (n.id == -1) n = t[(i + 2) % t.length];
         p.setAudioTrack(n.id);
-        info("Audio: " + n.name);
+        info(tr("Audio: ") + n.name);
     }
 
     private void pickSubtitleFile() {
@@ -1009,7 +1018,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         try {
             startActivityForResult(i, REQ_SUBTITLE);
         } catch (Exception e) {
-            info("No file picker available");
+            info(tr("No file picker available"));
         }
     }
 
@@ -1036,11 +1045,11 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                     main.post(() -> {
                         if (isDestroyed() || service == null) return;
                         boolean ok = service.player().addSlave(org.videolan.libvlc.interfaces.IMedia.Slave.Type.Subtitle, Uri.fromFile(out), true);
-                        info(ok ? "Subtitle loaded: " + name : "Could not load " + name);
+                        info(ok ? tr("Subtitle loaded: ") + name : tr("Could not load ") + name);
                     });
                 } catch (Exception e) {
                     main.post(() -> {
-                        if (!isDestroyed()) info("Could not read the subtitle file");
+                        if (!isDestroyed()) info(tr("Could not read the subtitle file"));
                     });
                 }
             });
@@ -1055,7 +1064,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         MediaPlayer p = service.player();
         long d = deltaMs == Long.MIN_VALUE ? 0 : p.getSpuDelay() + deltaMs * 1000;
         p.setSpuDelay(d);
-        info("Subtitle delay " + delayText(d));
+        info(tr("Subtitle delay ") + delayText(d));
     }
 
     /** Sync adjuster shared by subtitles and audio. */
@@ -1065,7 +1074,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         box.setOrientation(LinearLayout.VERTICAL);
         TextView value = Ui.text(this, "", 28, getColor(R.color.accent));
         value.setGravity(Gravity.CENTER);
-        TextView hint = Ui.text(this, subtitles ? "Positive = subtitles appear later" : "Positive = sound plays later", 12, getColor(R.color.text_dim));
+        TextView hint = Ui.text(this, subtitles ? tr("Positive = subtitles appear later") : tr("Positive = sound plays later"), 12, getColor(R.color.text_dim));
         hint.setGravity(Gravity.CENTER);
         Runnable show = () -> value.setText(delayText(subtitles ? p.getSpuDelay() : p.getAudioDelay()));
         show.run();
@@ -1089,36 +1098,36 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rlp.topMargin = Ui.dp(this, 14);
         box.addView(row, rlp);
-        Ui.dialog(this).setTitle(subtitles ? "Subtitle sync" : "Audio sync").setView(Ui.padded(this, box))
-                .setPositiveButton("Done", null)
-                .setNeutralButton("Reset", (d, w) -> { if (subtitles) p.setSpuDelay(0); else p.setAudioDelay(0); })
+        Ui.dialog(this).setTitle(subtitles ? tr("Subtitle sync") : tr("Audio sync")).setView(Ui.padded(this, box))
+                .setPositiveButton(tr("Done"), null)
+                .setNeutralButton(tr("Reset"), (d, w) -> { if (subtitles) p.setSpuDelay(0); else p.setAudioDelay(0); })
                 .show();
     }
 
     private void styleDialog() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        android.widget.Spinner size = spinner(Prefs.SUB_SIZE_NAMES, prefs.subSize());
-        android.widget.Spinner color = spinner(Prefs.SUB_COLOR_NAMES, prefs.subColor());
-        android.widget.Spinner bg = spinner(Prefs.SUB_BG_NAMES, prefs.subBg());
+        android.widget.Spinner size = spinner(InterfaceLanguage.translated(Prefs.SUB_SIZE_NAMES), prefs.subSize());
+        android.widget.Spinner color = spinner(InterfaceLanguage.translated(Prefs.SUB_COLOR_NAMES), prefs.subColor());
+        android.widget.Spinner bg = spinner(InterfaceLanguage.translated(Prefs.SUB_BG_NAMES), prefs.subBg());
         android.widget.CheckBox bold = new android.widget.CheckBox(this);
-        bold.setText("Bold");
+        bold.setText(tr("Bold"));
         bold.setTextColor(getColor(R.color.text));
         bold.setChecked(prefs.subBold());
-        box.addView(Ui.text(this, "Size", 12, getColor(R.color.text_dim)));
+        box.addView(Ui.text(this, tr("Size"), 12, getColor(R.color.text_dim)));
         box.addView(size);
-        box.addView(Ui.text(this, "Colour", 12, getColor(R.color.text_dim)));
+        box.addView(Ui.text(this, tr("Colour"), 12, getColor(R.color.text_dim)));
         box.addView(color);
-        box.addView(Ui.text(this, "Background", 12, getColor(R.color.text_dim)));
+        box.addView(Ui.text(this, tr("Background"), 12, getColor(R.color.text_dim)));
         box.addView(bg);
         box.addView(bold);
-        Ui.dialog(this).setTitle("Subtitle style").setView(Ui.padded(this, box))
-                .setPositiveButton("Apply", (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Subtitle style")).setView(Ui.padded(this, box))
+                .setPositiveButton(tr("Apply"), (d, w) -> {
                     prefs.setSubStyle(size.getSelectedItemPosition(), color.getSelectedItemPosition(), bg.getSelectedItemPosition(), bold.isChecked());
                     if (service != null) service.restartEngine();
-                    info("Subtitle style applied");
+                    info(tr("Subtitle style applied"));
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
@@ -1146,7 +1155,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         if (ids.isEmpty()) labels.add("No audio track");
         labels.add("Audio sync: " + delayText(p.getAudioDelay()) + "  (adjust…)");
         int base = ids.isEmpty() ? 1 : ids.size();
-        Ui.dialog(this).setTitle("Audio track").setItems(labels.toArray(new String[0]), (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Audio track")).setItems(labels.toArray(new String[0]), (d, w) -> {
             if (w < ids.size()) p.setAudioTrack(ids.get(w));
             else if (w == base) delayDialog(false);
         }).show();
@@ -1164,7 +1173,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         box.setOrientation(LinearLayout.VERTICAL);
         TextView value = Ui.text(this, "", 28, getColor(R.color.accent));
         value.setGravity(Gravity.CENTER);
-        TextView hint = Ui.text(this, "Pitch is kept natural at every speed", 12, getColor(R.color.text_dim));
+        TextView hint = Ui.text(this, tr("Pitch is kept natural at every speed"), 12, getColor(R.color.text_dim));
         hint.setGravity(Gravity.CENTER);
         SeekBar bar = new SeekBar(this);
         bar.setMax(75); // 0.25 .. 4.00 in 0.05 steps
@@ -1198,7 +1207,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hlp.topMargin = Ui.dp(this, 10);
         box.addView(hs, hlp);
-        Ui.dialog(this).setTitle("Playback speed").setView(Ui.padded(this, box)).setPositiveButton("Done", null).show();
+        Ui.dialog(this).setTitle(tr("Playback speed")).setView(Ui.padded(this, box)).setPositiveButton(tr("Done"), null).show();
     }
 
     // ---- more menu ------------------------------------------------------------------------
@@ -1208,58 +1217,58 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         main.removeCallbacks(hideControls);
         PopupMenu m = new PopupMenu(this, anchor);
         Menu menu = m.getMenu();
-        String[] repeatNames = {"Play once", "Repeat file", "Repeat all"};
-        menu.add(0, 1, 0, "Queue (" + service.queue().size() + ")");
-        menu.add(0, 2, 0, "Repeat: " + repeatNames[service.repeatMode()]);
-        menu.add(0, 3, 0, "Shuffle").setCheckable(true).setChecked(service.shuffle());
-        menu.add(0, 4, 0, "Save queue as playlist…");
-        menu.add(0, 5, 0, "Add this to a playlist…");
-        menu.add(0, 6, 0, "Video size: " + SCALE_NAMES[scaleIndex]);
-        menu.add(0, 7, 0, service.isRecording() ? "Stop recording" : "Record a portion");
-        menu.add(0, 8, 0, "Save stream…");
-        menu.add(0, 9, 0, "Subtitle style…");
-        menu.add(0, 10, 0, "YouTube quality: " + prefs.ytQuality() + "p");
-        menu.add(0, 11, 0, "Play in background").setCheckable(true).setChecked(prefs.backgroundPlay());
-        menu.add(0, 12, 0, "Hardware decoding").setCheckable(true).setChecked(prefs.hwDecoding());
-        menu.add(0, 13, 0, "Resume where I left off").setCheckable(true).setChecked(prefs.resumeEnabled());
-        menu.add(0, 14, 0, "Keyboard shortcuts");
+        String[] repeatNames = {tr("Play once"), tr("Repeat file"), tr("Repeat all")};
+        menu.add(0, 1, 0, tr("Queue (") + service.queue().size() + ")");
+        menu.add(0, 2, 0, tr("Repeat: ") + repeatNames[service.repeatMode()]);
+        menu.add(0, 3, 0, tr("Shuffle")).setCheckable(true).setChecked(service.shuffle());
+        menu.add(0, 4, 0, tr("Save queue as playlist…"));
+        menu.add(0, 5, 0, tr("Add this to a playlist…"));
+        menu.add(0, 6, 0, tr("Video size: ") + tr(SCALE_NAMES[scaleIndex]));
+        menu.add(0, 7, 0, service.isRecording() ? tr("Stop recording") : tr("Record a portion"));
+        menu.add(0, 8, 0, tr("Save stream…"));
+        menu.add(0, 9, 0, tr("Subtitle style…"));
+        menu.add(0, 10, 0, tr("YouTube quality: ") + prefs.ytQuality() + "p");
+        menu.add(0, 11, 0, tr("Play in background")).setCheckable(true).setChecked(prefs.backgroundPlay());
+        menu.add(0, 12, 0, tr("Hardware decoding")).setCheckable(true).setChecked(prefs.hwDecoding());
+        menu.add(0, 13, 0, tr("Resume where I left off")).setCheckable(true).setChecked(prefs.resumeEnabled());
+        menu.add(0, 14, 0, tr("Keyboard shortcuts"));
         MediaItem playing = service.current();
         if (playing != null && playing.kind == MediaItem.YOUTUBE) {
-            menu.add(0, 15, 0, "Related videos");
+            menu.add(0, 15, 0, tr("Related videos"));
             String vid = YouTubeCache.videoId(playing.uri);
             boolean cached = vid != null && CacheService.store(this).get(vid) != null;
             CacheService.Job job = CacheService.job(vid);
             boolean caching = job != null && (job.state == CacheService.QUEUED || job.state == CacheService.RUNNING);
-            if (cached) menu.add(0, 17, 0, "Delete offline copy");
-            else menu.add(0, 16, 0, caching ? "Caching for offline…" : "Cache for offline (" + prefs.effectiveCacheHeight() + "p)").setEnabled(!caching);
+            if (cached) menu.add(0, 17, 0, tr("Delete offline copy"));
+            else menu.add(0, 16, 0, caching ? tr("Caching for offline…") : tr("Cache for offline") + " (" + prefs.effectiveCacheHeight() + "p)").setEnabled(!caching);
         }
         m.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: queueDialog(); break;
                 case 2:
-                    Ui.dialog(this).setTitle("Repeat").setSingleChoiceItems(repeatNames, service.repeatMode(), (d, w) -> {
+                    Ui.dialog(this).setTitle(tr("Repeat")).setSingleChoiceItems(repeatNames, service.repeatMode(), (d, w) -> {
                         service.setRepeatMode(w);
                         info(repeatNames[w]);
                         d.dismiss();
                     }).show();
                     break;
-                case 3: service.setShuffle(!service.shuffle()); info(service.shuffle() ? "Shuffle on" : "Shuffle off"); break;
+                case 3: service.setShuffle(!service.shuffle()); info(service.shuffle() ? tr("Shuffle on") : tr("Shuffle off")); break;
                 case 4:
                     Ui.prompt(this, "Save queue as playlist", "Playlist name", service.currentTitle(), name -> {
                         playlists.save(name, service.queue());
                         CacheService.onAddedToPlaylist(this, service.queue());
-                        info("Saved playlist \"" + name + "\"");
+                        info(tr("Saved playlist \"") + name + "\"");
                     });
                     break;
                 case 5:
                     if (service.current() != null) Ui.choosePlaylist(this, playlists, name -> {
                         playlists.append(name, Collections.singletonList(service.current()));
                         CacheService.onAddedToPlaylist(this, Collections.singletonList(service.current()));
-                        info("Added to \"" + name + "\"");
+                        info(tr("Added to \"") + name + "\"");
                     });
                     break;
                 case 6:
-                    Ui.dialog(this).setTitle("Video size").setSingleChoiceItems(SCALE_NAMES, scaleIndex, (d, w) -> {
+                    Ui.dialog(this).setTitle(tr("Video size")).setSingleChoiceItems(InterfaceLanguage.translated(SCALE_NAMES), scaleIndex, (d, w) -> {
                         scaleIndex = w;
                         service.player().setVideoScale(SCALES[w]);
                         d.dismiss();
@@ -1271,7 +1280,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                 case 10: {
                     int cur = 0;
                     for (int k = 0; k < Prefs.YT_QUALITY_VALUES.length; k++) if (Prefs.YT_QUALITY_VALUES[k] == prefs.ytQuality()) cur = k;
-                    Ui.dialog(this).setTitle("YouTube quality (max)").setSingleChoiceItems(Prefs.YT_QUALITY_NAMES, cur, (d, w) -> {
+                    Ui.dialog(this).setTitle(tr("YouTube quality (max)")).setSingleChoiceItems(Prefs.YT_QUALITY_NAMES, cur, (d, w) -> {
                         prefs.setYtQuality(Prefs.YT_QUALITY_VALUES[w]);
                         d.dismiss();
                         MediaItem it = service.current();
@@ -1282,7 +1291,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                 case 11: prefs.setBackgroundPlay(!prefs.backgroundPlay()); break;
                 case 12:
                     prefs.setHwDecoding(!prefs.hwDecoding());
-                    info(prefs.hwDecoding() ? "Hardware decoding on" : "Software decoding");
+                    info(prefs.hwDecoding() ? tr("Hardware decoding on") : tr("Software decoding"));
                     if (service.current() != null) service.restartEngine();
                     break;
                 case 13: prefs.setResumeEnabled(!prefs.resumeEnabled()); break;
@@ -1293,7 +1302,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                     String vid = YouTubeCache.videoId(service.current().uri);
                     CacheService.forget(this, vid);
                     CacheService.store(this).delete(vid);
-                    info("Offline copy deleted");
+                    info(tr("Offline copy deleted"));
                     break;
                 }
                 default: break;
@@ -1306,12 +1315,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
 
     private void queueDialog() {
         List<MediaItem> q = service.queue();
-        if (q.isEmpty()) { info("Queue is empty"); return; }
+        if (q.isEmpty()) { info(tr("Queue is empty")); return; }
         String[] names = new String[q.size()];
         for (int i = 0; i < q.size(); i++) names[i] = (i == service.index() ? "▶  " : (i + 1) + ".  ") + q.get(i).title;
-        android.app.AlertDialog d = Ui.dialog(this).setTitle("Queue · long-press to remove")
+        android.app.AlertDialog d = Ui.dialog(this).setTitle(tr("Queue · long-press to remove"))
                 .setItems(names, (dlg, w) -> service.playIndex(w))
-                .setPositiveButton("Close", null)
+                .setPositiveButton(tr("Close"), null)
                 .create();
         d.setOnShowListener(x -> d.getListView().setOnItemLongClickListener((parent, view, pos, id) -> {
             service.removeFromQueue(pos);
@@ -1330,13 +1339,13 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
             return;
         }
         if (!it.savingAllowed()) {
-            Ui.dialog(this).setTitle("Recording is off for YouTube")
-                    .setMessage("Astra Player does not record or export YouTube videos to files. To watch one offline, long-press it (or open its playlist) and choose \"Cache for offline\": Astra keeps a private copy inside the app.")
-                    .setPositiveButton("OK", null).show();
+            Ui.dialog(this).setTitle(tr("Recording is off for YouTube"))
+                    .setMessage(tr("Astra Player does not record or export YouTube videos to files. To watch one offline, long-press it (or open its playlist) and choose \"Cache for offline\": Astra keeps a private copy inside the app."))
+                    .setPositiveButton(tr("OK"), null).show();
             return;
         }
-        if (!service.startRecording()) info("This media cannot be recorded");
-        else info("Recording to " + service.recordDir().getName() + " — tap ● REC to stop");
+        if (!service.startRecording()) info(tr("This media cannot be recorded"));
+        else info(tr("Recording to ") + service.recordDir().getName() + tr(" — tap ● REC to stop"));
     }
 
     private void saveStream() {
@@ -1347,7 +1356,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
             return;
         }
         if (it.kind == MediaItem.LOCAL) {
-            info("This file is already on your device. Use \"Record a portion\" to cut a part.");
+            info(tr("This file is already on your device. Use \"Record a portion\" to cut a part."));
             return;
         }
         String u = it.uri.toLowerCase(Locale.ROOT);
@@ -1355,10 +1364,10 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         String msg = direct
                 ? "Download the whole file to Download/Astra Player, or record from the current position?\n\nOnly save media you own or are allowed to keep."
                 : "This is a live or segmented stream. Astra Player can record it from the current position until you stop.\n\nOnly record streams you are allowed to keep.";
-        android.app.AlertDialog.Builder b = Ui.dialog(this).setTitle("Save stream").setMessage(msg)
-                .setNegativeButton("Cancel", null)
-                .setNeutralButton("Record from now", (d, w) -> toggleRecording());
-        if (direct) b.setPositiveButton("Download file", (d, w) -> download(it));
+        android.app.AlertDialog.Builder b = Ui.dialog(this).setTitle(tr("Save stream")).setMessage(msg)
+                .setNegativeButton(tr("Cancel"), null)
+                .setNeutralButton(tr("Record from now"), (d, w) -> toggleRecording());
+        if (direct) b.setPositiveButton(tr("Download file"), (d, w) -> download(it));
         b.show();
     }
 
@@ -1372,9 +1381,9 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Astra Player/" + name);
             getSystemService(DownloadManager.class).enqueue(r);
-            info("Downloading to Download/Astra Player");
+            info(tr("Downloading to Download/Astra Player"));
         } catch (Exception e) {
-            info("Download failed: " + e.getMessage());
+            info(tr("Download failed: ") + e.getMessage());
         }
     }
 
@@ -1414,20 +1423,20 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
                 row.title.setText(m.title);
                 String vid = YouTubeCache.videoId(m.uri);
                 boolean cached = vid != null && CacheService.store(PlayerActivity.this).get(vid) != null;
-                row.sub.setText(m.subtitle + (cached ? "  ·  ⬇ offline" : ""));
+                row.sub.setText(m.subtitle + (cached ? tr("  ·  ⬇ offline") : ""));
                 row.trailing.setText(m.durationMs > 0 ? MediaFiles.formatTime(m.durationMs) : "");
                 return row;
             }
         };
         list.setAdapter(relatedAdapter);
-        TextView empty = Ui.text(this, "Loading suggestions… (needs a connection)", 14, getColor(R.color.text_dim));
+        TextView empty = Ui.text(this, tr("Loading suggestions… (needs a connection)"), 14, getColor(R.color.text_dim));
         empty.setPadding(Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 20));
         FrameLayout frame = new FrameLayout(this);
         frame.addView(list);
         frame.addView(empty);
         list.setEmptyView(empty);
-        android.app.AlertDialog d = Ui.dialog(this).setTitle("Related videos").setView(frame)
-                .setPositiveButton("Close", null).create();
+        android.app.AlertDialog d = Ui.dialog(this).setTitle(tr("Related videos")).setView(frame)
+                .setPositiveButton(tr("Close"), null).create();
         list.setOnItemClickListener((p, v, pos, id) -> {
             d.dismiss();
             service.playNow(relatedItems.get(pos));
@@ -1435,19 +1444,19 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         list.setOnItemLongClickListener((p, v, pos, id) -> {
             MediaItem m = relatedItems.get(pos);
             PopupMenu pm = new PopupMenu(this, v, Gravity.END);
-            pm.getMenu().add(0, 1, 0, "Play next");
-            pm.getMenu().add(0, 2, 0, "Add to queue");
-            pm.getMenu().add(0, 3, 0, "Add to playlist…");
-            pm.getMenu().add(0, 4, 0, "Cache for offline (" + prefs.effectiveCacheHeight() + "p)");
+            pm.getMenu().add(0, 1, 0, tr("Play next"));
+            pm.getMenu().add(0, 2, 0, tr("Add to queue"));
+            pm.getMenu().add(0, 3, 0, tr("Add to playlist…"));
+            pm.getMenu().add(0, 4, 0, tr("Cache for offline (") + prefs.effectiveCacheHeight() + "p)");
             pm.setOnMenuItemClickListener(it -> {
                 switch (it.getItemId()) {
-                    case 1: service.playNext(Collections.singletonList(m)); info("Plays next"); break;
-                    case 2: service.enqueue(Collections.singletonList(m)); info("Added to queue"); break;
+                    case 1: service.playNext(Collections.singletonList(m)); info(tr("Plays next")); break;
+                    case 2: service.enqueue(Collections.singletonList(m)); info(tr("Added to queue")); break;
                     case 3:
                         Ui.choosePlaylist(this, playlists, name -> {
                             playlists.append(name, Collections.singletonList(m));
                             CacheService.onAddedToPlaylist(this, Collections.singletonList(m));
-                            info("Added to \"" + name + "\"");
+                            info(tr("Added to \"") + name + "\"");
                         });
                         break;
                     default: cacheItems(Collections.singletonList(m)); break;
@@ -1474,36 +1483,36 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
     private void cacheItems(List<MediaItem> items) {
         Runnable go = () -> {
             int added = CacheService.enqueue(this, items, prefs.effectiveCacheHeight());
-            info(added == 0 ? "Already cached" : "Caching at up to " + prefs.effectiveCacheHeight() + "p" + (prefs.cacheWifiOnly() ? " (Wi-Fi)" : ""));
+            info(added == 0 ? tr("Already cached") : tr("Caching at up to ") + prefs.effectiveCacheHeight() + "p" + (prefs.cacheWifiOnly() ? tr(" (Wi-Fi)") : ""));
         };
         if (prefs.cacheNoticeShown()) {
             go.run();
             return;
         }
-        Ui.dialog(this).setTitle("Offline cache")
-                .setMessage("Astra keeps a private copy inside the app, so you can watch later without streaming. "
-                        + "Copies are not saved to your gallery, cannot be shared and are removed with the app. "
-                        + "Only cache videos you are allowed to keep offline; YouTube's terms apply.")
-                .setPositiveButton("Continue", (d, w) -> {
+        Ui.dialog(this).setTitle(tr("Offline cache"))
+                .setMessage(tr("Astra keeps a private copy inside the app, so you can watch later without streaming. ")
+                        + tr("Copies are not saved to your gallery, cannot be shared and are removed with the app. ")
+                        + tr("Only cache videos you are allowed to keep offline; YouTube's terms apply."))
+                .setPositiveButton(tr("Continue"), (d, w) -> {
                     prefs.setCacheNoticeShown();
                     go.run();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
     private void shortcutsDialog() {
-        String s = "Space — play / pause\n"
-                + "← / → — seek 5 s (Ctrl: 30 s)\n"
-                + "↑ / ↓ — volume\n"
-                + "Page Up / Page Down — previous / next\n"
-                + "C / X / Z — faster / slower / normal speed\n"
-                + ", / . — subtitle sync −0.5 s / +0.5 s ( / resets)\n"
-                + "[ / ] / \\ — set A / set B / clear A-B repeat\n"
-                + "S — next subtitle track, L — next audio track\n"
-                + "M — mute, Ctrl+E — screenshot, Ctrl+P — picture-in-picture\n\n"
-                + "Touch: double-tap sides to seek 10 s, middle to pause; swipe left side for brightness, right side for volume, sideways to seek.";
-        Ui.dialog(this).setTitle("Shortcuts").setMessage(s).setPositiveButton("OK", null).show();
+        String s = tr("Space — play / pause\n")
+                + tr("← / → — seek 5 s (Ctrl: 30 s)\n")
+                + tr("↑ / ↓ — volume\n")
+                + tr("Page Up / Page Down — previous / next\n")
+                + tr("C / X / Z — faster / slower / normal speed\n")
+                + tr(", / . — subtitle sync −0.5 s / +0.5 s ( / resets)\n")
+                + tr("[ / ] / \\ — set A / set B / clear A-B repeat\n")
+                + tr("S — next subtitle track, L — next audio track\n")
+                + tr("M — mute, Ctrl+E — screenshot, Ctrl+P — picture-in-picture\n\n")
+                + tr("Touch: double-tap sides to seek 10 s, middle to pause; swipe left side for brightness, right side for volume, sideways to seek.");
+        Ui.dialog(this).setTitle(tr("Shortcuts")).setMessage(s).setPositiveButton(tr("OK"), null).show();
     }
 
     // ---- screenshot -----------------------------------------------------------------------
@@ -1522,12 +1531,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
 
     private void screenshot() {
         if (service == null || !service.hasVideo()) {
-            info("Nothing to capture");
+            info(tr("Nothing to capture"));
             return;
         }
         SurfaceView sv = findSurface(videoLayout);
         if (sv == null || !sv.getHolder().getSurface().isValid()) {
-            info("Video surface not ready");
+            info(tr("Video surface not ready"));
             return;
         }
         int w = sv.getWidth(), h = sv.getHeight();
@@ -1539,13 +1548,13 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         PixelCopy.request(sv, bmp, result -> {
             if (result != PixelCopy.SUCCESS) {
-                info("Screenshot failed");
+                info(tr("Screenshot failed"));
                 return;
             }
             new Thread(() -> {
                 String name = "Astra_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(new Date()) + ".png";
                 boolean ok = savePicture(bmp, name);
-                main.post(() -> info(ok ? "Screenshot saved to Pictures/Astra Player" : "Could not save screenshot"));
+                main.post(() -> info(ok ? tr("Screenshot saved to Pictures/Astra Player") : tr("Could not save screenshot")));
             }).start();
         }, main);
     }

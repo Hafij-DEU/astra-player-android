@@ -1,5 +1,7 @@
 package com.hafij.astraplayer;
 
+import static com.hafij.astraplayer.InterfaceLanguage.tr;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.media.MediaMetadataRetriever;
@@ -48,18 +50,18 @@ public final class FileActions {
         String msg = files.size() == 1
                 ? "\"" + files.get(0).getName() + "\" will be permanently deleted from your device."
                 : files.size() + " videos in " + what + " will be permanently deleted from your device. Other files in the folder are not touched.";
-        TextView t = Ui.text(a, msg + "\n\nThis cannot be undone.", 14, a.getColor(R.color.text));
+        TextView t = Ui.text(a, msg + tr("\n\nThis cannot be undone."), 14, a.getColor(R.color.text));
         box.addView(t);
         CheckBox subs = new CheckBox(a);
-        subs.setText("Also delete matching subtitle files");
+        subs.setText(tr("Also delete matching subtitle files"));
         subs.setTextColor(a.getColor(R.color.text));
         subs.setChecked(true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Ui.dp(a, 8);
         box.addView(subs, lp);
-        Ui.dialog(a).setTitle("Delete from device?").setView(Ui.padded(a, box))
-                .setPositiveButton("Delete", (d, w) -> delete(a, files, subs.isChecked(), service, done))
-                .setNegativeButton("Cancel", null)
+        Ui.dialog(a).setTitle(tr("Delete from device?")).setView(Ui.padded(a, box))
+                .setPositiveButton(tr("Delete"), (d, w) -> delete(a, files, subs.isChecked(), service, done))
+                .setNegativeButton(tr("Cancel"), null)
                 .show();
     }
 
@@ -101,8 +103,8 @@ public final class FileActions {
             if (!changed.isEmpty()) MediaScannerConnection.scanFile(a.getApplicationContext(), changed.toArray(new String[0]), null, null);
             final int ok = deleted, bad = failed;
             MAIN.post(() -> {
-                if (bad > 0) Ui.toast(a, "Deleted " + ok + ", could not delete " + bad + " (no permission or file in use)");
-                else Ui.toast(a, ok == 1 ? "Deleted" : "Deleted " + ok + " videos");
+                if (bad > 0) Ui.toast(a, tr("Deleted ") + ok + tr(", could not delete ") + bad + tr(" (no permission or file in use)"));
+                else Ui.toast(a, ok == 1 ? tr("Deleted") : tr("Deleted ") + ok + tr(" videos"));
                 done.run();
             });
         }, "astra-delete").start();
@@ -118,20 +120,20 @@ public final class FileActions {
         Ui.prompt(a, "Rename", "New name", base, typed -> {
             String clean = typed.trim();
             if (clean.isEmpty() || clean.contains("/") || clean.equals(".") || clean.equals("..")) {
-                Ui.toast(a, "That name cannot be used");
+                Ui.toast(a, tr("That name cannot be used"));
                 return;
             }
             if (clean.equals(base)) return;
             File dir = f.getParentFile();
             File target = new File(dir, clean + ext);
             if (target.exists()) {
-                Ui.toast(a, "A file called \"" + target.getName() + "\" already exists");
+                Ui.toast(a, tr("A file called \"") + target.getName() + tr("\" already exists"));
                 return;
             }
             List<File> subs = MediaFiles.matchingSubtitles(f);
             Thumbs.forget(f);
             if (!f.renameTo(target)) {
-                Ui.toast(a, "Could not rename (no permission?)");
+                Ui.toast(a, tr("Could not rename (no permission?)"));
                 return;
             }
             List<String> changed = new ArrayList<>();
@@ -157,7 +159,7 @@ public final class FileActions {
                 setHidden(prefs, target, true);
             }
             MediaScannerConnection.scanFile(a.getApplicationContext(), changed.toArray(new String[0]), null, null);
-            Ui.toast(a, "Renamed to " + target.getName());
+            Ui.toast(a, tr("Renamed to ") + target.getName());
             done.run();
         });
     }
@@ -169,7 +171,7 @@ public final class FileActions {
         String mime = MediaFiles.isAudio(f.getName()) ? "audio/*" : "video/*";
         MediaScannerConnection.scanFile(a.getApplicationContext(), new String[]{f.getAbsolutePath()}, new String[]{null}, (path, uri) -> MAIN.post(() -> {
             if (uri == null) {
-                Ui.toast(a, "This file cannot be shared");
+                Ui.toast(a, tr("This file cannot be shared"));
                 return;
             }
             Intent send = new Intent(Intent.ACTION_SEND)
@@ -177,9 +179,9 @@ public final class FileActions {
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             try {
-                a.startActivity(Intent.createChooser(send, "Share " + f.getName()));
+                a.startActivity(Intent.createChooser(send, tr("Share ") + f.getName()));
             } catch (Exception e) {
-                Ui.toast(a, "No app can receive this file");
+                Ui.toast(a, tr("No app can receive this file"));
             }
         }));
     }
@@ -189,24 +191,24 @@ public final class FileActions {
     public static void details(Activity a, File f) {
         new Thread(() -> {
             StringBuilder sb = new StringBuilder();
-            line(sb, "Name", f.getName());
-            line(sb, "Folder", f.getParent());
-            line(sb, "Size", size(f.length()));
-            line(sb, "Modified", DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(f.lastModified())));
+            line(sb, tr("Name"), f.getName());
+            line(sb, tr("Folder"), f.getParent());
+            line(sb, tr("Size"), size(f.length()));
+            line(sb, tr("Modified"), DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(f.lastModified())));
             MediaMetadataRetriever r = new MediaMetadataRetriever();
             try {
                 r.setDataSource(f.getAbsolutePath());
                 String dur = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
-                if (dur != null) line(sb, "Duration", MediaFiles.formatTime(Long.parseLong(dur)));
+                if (dur != null) line(sb, tr("Duration"), MediaFiles.formatTime(Long.parseLong(dur)));
                 String w = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
                 String h = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
-                if (w != null && h != null) line(sb, "Resolution", w + " × " + h);
+                if (w != null && h != null) line(sb, tr("Resolution"), w + " × " + h);
                 String br = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE);
-                if (br != null) line(sb, "Bitrate", String.format(Locale.ROOT, "%.0f kbit/s", Long.parseLong(br) / 1000.0));
+                if (br != null) line(sb, tr("Bitrate"), String.format(Locale.ROOT, "%.0f kbit/s", Long.parseLong(br) / 1000.0));
                 String mime = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE);
-                if (mime != null) line(sb, "Format", mime);
+                if (mime != null) line(sb, tr("Format"), mime);
             } catch (Exception e) {
-                line(sb, "Media info", "not readable by Android (Astra may still play it)");
+                line(sb, tr("Media info"), "not readable by Android (Astra may still play it)");
             } finally {
                 try {
                     r.release();
@@ -217,16 +219,16 @@ public final class FileActions {
             if (!subs.isEmpty()) {
                 StringBuilder names = new StringBuilder();
                 for (File s : subs) names.append(names.length() > 0 ? ", " : "").append(s.getName());
-                line(sb, "Subtitles", names.toString());
+                line(sb, tr("Subtitles"), names.toString());
             }
             long resume = new Prefs(a).resumePosition(f.getAbsolutePath());
-            if (resume > 0) line(sb, "Resume at", MediaFiles.formatTime(resume));
+            if (resume > 0) line(sb, tr("Resume at"), MediaFiles.formatTime(resume));
             MAIN.post(() -> {
                 if (a.isFinishing()) return;
                 TextView t = Ui.text(a, sb.toString().trim(), 14, a.getColor(R.color.text));
                 t.setTextIsSelectable(true);
                 t.setLineSpacing(0, 1.2f);
-                Ui.dialog(a).setTitle("Details").setView(Ui.padded(a, t)).setPositiveButton("OK", null).show();
+                Ui.dialog(a).setTitle(tr("Details")).setView(Ui.padded(a, t)).setPositiveButton(tr("OK"), null).show();
             });
         }, "astra-details").start();
     }

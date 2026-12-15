@@ -1,5 +1,7 @@
 package com.hafij.astraplayer;
 
+import static com.hafij.astraplayer.InterfaceLanguage.tr;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -61,15 +63,15 @@ final class WhatsNew {
                 for (int j = 0; j < entries.length(); j++) {
                     JSONObject entry = entries.getJSONObject(j);
                     LinearLayout row = new LinearLayout(activity);
-                    TextView label = Ui.text(activity, entry.getString("type") + "  ", 14, activity.getColor(R.color.text));
+                    TextView label = Ui.text(activity, tr(entry.getString("type")) + "  ", 14, activity.getColor(R.color.text));
                     label.setTypeface(Typeface.DEFAULT_BOLD);
                     row.addView(label);
                     if (i == 0 && isNew) {
-                        TextView badge = Ui.text(activity, "NEW  ", 12, Color.rgb(229, 57, 53));
+                        TextView badge = Ui.text(activity, tr("NEW") + "  ", 12, Color.rgb(229, 57, 53));
                         badge.setTypeface(Typeface.DEFAULT_BOLD);
                         row.addView(badge);
                     }
-                    row.addView(Ui.text(activity, entry.getString("text"), 14, activity.getColor(R.color.text)),
+                    row.addView(Ui.text(activity, tr(entry.getString("text")), 14, activity.getColor(R.color.text)),
                             new LinearLayout.LayoutParams(0, -2, 1));
                     changes.addView(row);
                 }
@@ -82,7 +84,7 @@ final class WhatsNew {
             }
             ScrollView scroll = new ScrollView(activity);
             scroll.addView(cards);
-            Ui.dialog(activity).setTitle("What’s new").setView(scroll).setPositiveButton("Close", null).show();
+            Ui.dialog(activity).setTitle(tr("What’s new")).setView(scroll).setPositiveButton(tr("Close"), null).show();
         } catch (Exception ex) {
             android.util.Log.e("AstraPlayer", "Cannot show release notes", ex);
         }
