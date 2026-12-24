@@ -525,7 +525,7 @@ public class PlaybackService extends Service implements MediaPlayer.EventListene
                     return;
                 }
                 if (!f.canRead()) {
-                    fail(item, "No permission", "Astra Player is not allowed to read this file. Allow file access in the Files tab.");
+                    fail(item, "No permission", "Reefora Player is not allowed to read this file. Allow file access in the Files tab.");
                     return;
                 }
                 startMedia(Uri.fromFile(f), null, item, true);
@@ -1021,7 +1021,7 @@ public class PlaybackService extends Service implements MediaPlayer.EventListene
         if (item != null && item.kind == MediaItem.STREAM) {
             msg = "The stream could not be opened. Check the address and your connection.\n\n" + item.uri;
         } else {
-            msg = "Astra Player cannot play \"" + name + "\". The file may be damaged, incomplete, or not an audio or video file.";
+            msg = "Reefora Player cannot play \"" + name + "\". The file may be damaged, incomplete, or not an audio or video file.";
         }
         fail(item, item != null && item.kind == MediaItem.STREAM ? "Stream unavailable" : "Unsupported file", msg);
     }

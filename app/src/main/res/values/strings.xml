@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Astra Player</string>
+    <string name="app_name">Reefora Player</string>
     <string name="channel_playback">Playback</string>
     <string name="player_prepare_subtitles">Preparing subtitle fonts (first launch only)…</string>
     <string name="player_close">Close</string>

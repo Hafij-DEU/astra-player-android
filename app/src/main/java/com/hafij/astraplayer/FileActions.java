@@ -208,7 +208,7 @@ public final class FileActions {
                 String mime = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE);
                 if (mime != null) line(sb, tr("Format"), mime);
             } catch (Exception e) {
-                line(sb, tr("Media info"), "not readable by Android (Astra may still play it)");
+                line(sb, tr("Media info"), "not readable by Android (Reefora Player may still play it)");
             } finally {
                 try {
                     r.release();

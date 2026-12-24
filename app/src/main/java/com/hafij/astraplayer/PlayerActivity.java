@@ -1340,7 +1340,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         }
         if (!it.savingAllowed()) {
             Ui.dialog(this).setTitle(tr("Recording is off for YouTube"))
-                    .setMessage(tr("Astra Player does not record or export YouTube videos to files. To watch one offline, long-press it (or open its playlist) and choose \"Cache for offline\": Astra keeps a private copy inside the app."))
+                    .setMessage(tr("Reefora Player does not record or export YouTube videos to files. To watch one offline, long-press it (or open its playlist) and choose \"Cache for offline\": Reefora Player keeps a private copy inside the app."))
                     .setPositiveButton(tr("OK"), null).show();
             return;
         }
@@ -1363,7 +1363,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
         boolean direct = (u.startsWith("http://") || u.startsWith("https://")) && !u.contains(".m3u8") && !u.contains(".mpd");
         String msg = direct
                 ? "Download the whole file to Download/Astra Player, or record from the current position?\n\nOnly save media you own or are allowed to keep."
-                : "This is a live or segmented stream. Astra Player can record it from the current position until you stop.\n\nOnly record streams you are allowed to keep.";
+                : "This is a live or segmented stream. Reefora Player can record it from the current position until you stop.\n\nOnly record streams you are allowed to keep.";
         android.app.AlertDialog.Builder b = Ui.dialog(this).setTitle(tr("Save stream")).setMessage(msg)
                 .setNegativeButton(tr("Cancel"), null)
                 .setNeutralButton(tr("Record from now"), (d, w) -> toggleRecording());
@@ -1377,7 +1377,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
             if (MediaFiles.ext(name).isEmpty()) name = name + ".mp4";
             DownloadManager.Request r = new DownloadManager.Request(Uri.parse(it.uri))
                     .setTitle(name)
-                    .setDescription("Astra Player")
+                    .setDescription("Reefora Player")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Astra Player/" + name);
             getSystemService(DownloadManager.class).enqueue(r);
@@ -1490,7 +1490,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Listener
             return;
         }
         Ui.dialog(this).setTitle(tr("Offline cache"))
-                .setMessage(tr("Astra keeps a private copy inside the app, so you can watch later without streaming. ")
+                .setMessage(tr("Reefora Player keeps a private copy inside the app, so you can watch later without streaming. ")
                         + tr("Copies are not saved to your gallery, cannot be shared and are removed with the app. ")
                         + tr("Only cache videos you are allowed to keep offline; YouTube's terms apply."))
                 .setPositiveButton(tr("Continue"), (d, w) -> {

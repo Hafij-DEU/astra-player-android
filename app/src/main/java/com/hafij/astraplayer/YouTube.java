@@ -87,7 +87,7 @@ public final class YouTube {
         return u.contains("/playlist") || (!u.contains("v=") && !u.contains("youtu.be/"));
     }
 
-    /** A YouTube playlist fetched for saving as an Astra playlist. */
+    /** A YouTube playlist fetched for saving as a Reefora Player playlist. */
     public static final class ImportedPlaylist {
         public final String name;
         public final List<MediaItem> items;

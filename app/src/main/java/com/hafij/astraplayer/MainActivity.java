@@ -201,9 +201,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(18), dp(14), dp(8), dp(6));
-        TextView logo = Ui.text(this, "Astra", 24, getColor(R.color.accent));
+        TextView logo = Ui.text(this, "Reefora", 24, getColor(R.color.accent));
         logo.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        float lw = logo.getPaint().measureText("Astra");
+        float lw = logo.getPaint().measureText("Reefora");
         logo.getPaint().setShader(new android.graphics.LinearGradient(0, 0, lw, 0,
                 new int[]{getColor(R.color.amber), getColor(R.color.c_orange), getColor(R.color.c_rose)}, null,
                 android.graphics.Shader.TileMode.CLAMP));
@@ -373,7 +373,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         m.getMenu().add(0, 4, 0, tr("Theme: ") + InterfaceLanguage.translated(Prefs.THEME_NAMES)[prefs.theme()]);
         m.getMenu().add(0, 5, 0, tr("Files view: ") + (musicKind() ? InterfaceLanguage.translated(Prefs.MUSIC_VIEW_NAMES) : InterfaceLanguage.translated(Prefs.FILES_VIEW_NAMES))[prefs.currentView()]);
         m.getMenu().add(0, 6, 0, tr("Use as music player")).setCheckable(true).setChecked(prefs.musicLibrary());
-        m.getMenu().add(0, 3, 0, tr("About Astra Player"));
+        m.getMenu().add(0, 3, 0, tr("About Reefora Player"));
         m.setOnMenuItemClickListener(i -> {
             if (i.getItemId() == 1) prefs.setBackgroundPlay(!prefs.backgroundPlay());
             else if (i.getItemId() == 2) prefs.setResumeEnabled(!prefs.resumeEnabled());
@@ -403,14 +403,14 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         String text = tr("A general-purpose media player for local files, playlists and network streams.\n\n")
                 + tr("Developed by Md. Hafijur Rahman\n")
                 + tr("Version ") + v + tr(" (build ") + code + ")\n"
-                + tr("Android companion of Astra Player for Linux\n\n")
+                + tr("Android companion of Reefora Player for Linux\n\n")
                 + tr("Source and releases:\nhttps://github.com/Hafij-DEU/astra-player-android\n")
                 + tr("Linux version:\nhttps://github.com/Hafij-DEU/video-player\n\n")
                 + tr("Open-source licenses:\n")
                 + tr("libVLC (LGPL 2.1 or later), VideoLAN: playback.\n")
                 + tr("NewPipe Extractor (GPL 3.0), Team NewPipe: online video search and streams.\n")
                 + tr("Android Desugar JDK libs (GPL 2.0 with Classpath Exception), Google.\n\n")
-                + tr("License: Astra Player is free software under the GNU GPL 3.0 or later (see LICENSE in the repository). ")
+                + tr("License: Reefora Player is free software under the GNU GPL 3.0 or later (see LICENSE in the repository). ")
                 + tr("It is not affiliated with PotPlayer, VideoLAN, NewPipe or YouTube.\n\n")
                 + tr("Users are responsible for complying with the terms of service of the sites they use.\n\n")
                 + tr("This app was generated with AI. Developer support may not be available.");
@@ -420,7 +420,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         android.text.util.Linkify.addLinks(t, android.text.util.Linkify.WEB_URLS);
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(t);
-        Ui.dialog(this).setTitle("Astra Player " + v).setView(Ui.padded(this, sv))
+        Ui.dialog(this).setTitle("Reefora Player " + v).setView(Ui.padded(this, sv))
                 .setPositiveButton(tr("OK"), null).show();
     }
 
@@ -558,7 +558,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         settingsRow(box, R.drawable.ic_more, getColor(R.color.c_rose), tr("What’s new"), tr("Release notes"), () -> WhatsNew.show(this));
         String v = "";
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
-        settingsRow(box, R.drawable.ic_more, getColor(R.color.c_violet), tr("About Astra Player"), tr("Version ") + v + tr(" · by Md Hafijur Rahman"), this::showAbout);
+        settingsRow(box, R.drawable.ic_more, getColor(R.color.c_violet), tr("About Reefora Player"), tr("Version ") + v + tr(" · by Md Hafijur Rahman"), this::showAbout);
         return sv;
     }
 
@@ -838,7 +838,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         if (!hasStorageAccess()) {
             box.setPadding(dp(18), dp(18), dp(18), dp(18));
             TextView t = Ui.text(this, tr("Browse your folders"), 20, getColor(R.color.text));
-            TextView m = Ui.text(this, tr("To show folders, play whole folders and pick up subtitle files next to your videos, Astra Player needs access to all files. Nothing leaves your device."), 14, getColor(R.color.text_dim));
+            TextView m = Ui.text(this, tr("To show folders, play whole folders and pick up subtitle files next to your videos, Reefora Player needs access to all files. Nothing leaves your device."), 14, getColor(R.color.text_dim));
             m.setPadding(0, dp(8), 0, dp(16));
             TextView allow = Ui.button(this, tr("Allow file access"), true);
             allow.setOnClickListener(v -> requestStorage());
@@ -1571,7 +1571,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         m.getMenu().add(0, 5, 0, tr("Rename…"));
         m.getMenu().add(0, 6, 0, tr("Share"));
         m.getMenu().add(0, 7, 0, tr("Details"));
-        m.getMenu().add(0, 8, 0, hidden ? tr("Unhide") : tr("Hide from Astra"));
+        m.getMenu().add(0, 8, 0, hidden ? tr("Unhide") : tr("Hide from Reefora Player"));
         m.getMenu().add(0, 9, 0, tr("Delete from device…"));
         m.setOnMenuItemClickListener(i -> {
             MediaItem it = MediaItem.file(f);
@@ -1611,7 +1611,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         m.getMenu().add(0, 2, 0, tr("Shuffle folder"));
         m.getMenu().add(0, 3, 0, tr("Add folder to queue"));
         m.getMenu().add(0, 4, 0, tr("Save folder as playlist…"));
-        m.getMenu().add(0, 5, 0, hidden ? tr("Unhide folder") : tr("Hide folder from Astra"));
+        m.getMenu().add(0, 5, 0, hidden ? tr("Unhide folder") : tr("Hide folder from Reefora Player"));
         m.getMenu().add(0, 6, 0, musicKind() ? tr("Delete music in folder…") : tr("Delete videos in folder…"));
         m.setOnMenuItemClickListener(i -> {
             if (i.getItemId() == 5) {
@@ -2095,8 +2095,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             return;
         }
         Ui.dialog(this).setTitle(tr("Offline cache"))
-                .setMessage(tr("Astra keeps a private copy inside the app, so you can watch later without streaming.\n\n")
-                        + tr("Copies stay in Astra: they are not saved to your gallery, cannot be shared and are removed with the app. ")
+                .setMessage(tr("Reefora Player keeps a private copy inside the app, so you can watch later without streaming.\n\n")
+                        + tr("Copies stay in Reefora Player: they are not saved to your gallery, cannot be shared and are removed with the app. ")
                         + tr("Live streams cannot be cached. Downloads run on Wi-Fi only unless you change it in Settings.\n\n")
                         + tr("Only cache videos you are allowed to keep offline; YouTube's terms apply."))
                 .setPositiveButton(tr("Continue"), (d, w) -> {
@@ -2238,7 +2238,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         return s;
     }
 
-    /** Saves a YouTube playlist link as an Astra playlist (first 500 videos). */
+    /** Saves a YouTube playlist link as a Reefora Player playlist (first 500 videos). */
     private void importYouTubePlaylist(String url) {
         if (!YouTube.isPlaylistUrl(url)) {
             Ui.toast(this, tr("That is not a YouTube playlist link"));

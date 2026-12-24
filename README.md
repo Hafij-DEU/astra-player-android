@@ -1,8 +1,10 @@
-# Astra Player for Android
+# Reefora Player for Android
+
+*Formerly Astra Player.*
 
 A general-purpose media player for Android: local video and audio, playlists, network streams and subtitles.
 The app itself has no ads, no account and no subscription.
-It is the Android companion of [Astra Player for Linux](https://github.com/Hafij-DEU/video-player),
+It is the Android companion of [Reefora Player for Linux](https://github.com/Hafij-DEU/video-player),
 with an amber accent and compact see-through controls at the bottom.
 
 ## Features
@@ -18,16 +20,16 @@ with an amber accent and compact see-through controls at the bottom.
   - **Browse storage**: classic folder browsing from internal storage and SD cards, including audio files.
   The video list is cached, so it appears at once and refreshes in the background (or with the refresh button). Tapping a video queues its whole folder from that video. You can also pick files with the system picker.
 - **Modern file manager**: video thumbnails with duration, search as you type, and sorting by name, date or size (ascending or descending).
-- **Hide** folders or single files from Astra (undo in Files settings › Hidden items, or tick "Show hidden items"), and **exclude extensions** you never want listed (e.g. `3gp, ts`).
+- **Hide** folders or single files from Reefora Player (undo in Files settings › Hidden items, or tick "Show hidden items"), and **exclude extensions** you never want listed (e.g. `3gp, ts`).
 - **File actions** from ⋮ or a long-press: rename (subtitle files are renamed with the video), share, details (resolution, duration, bitrate, subtitles), hide, and **delete from device** with confirmation, optionally together with matching subtitle files.
 - **Playlists**: a play queue with play once / repeat file / repeat all and shuffle, plus saved playlists that persist and can be renamed or deleted.
 - **Streams**: HTTP files, HLS (`.m3u8`), DASH (`.mpd`), RTSP/RTMP, and "Open with" or "Share" from other apps.
 - **YouTube**: search and watch without an API key or account (NewPipeExtractor). Live streams play too.
-- **Offline YouTube cache**: open a playlist (or long-press a YouTube result) and tap "⬇ Cache offline", and Astra downloads a private copy in the background at the **cache quality** set in Settings: **Auto** (the same as the YouTube streaming quality) or a fixed 360p to 2160p, which caches at that quality whatever quality you stream at (Wi-Fi only by default). **Auto-cache** can do this by itself for YouTube videos you add to playlists, or **cache while playing**: the video you watch is saved as it streams (through a small proxy inside the app), so watching it once makes it available offline. All cached videos appear in YouTube › **⬇ Offline**; any playlist can be cached too. Cached videos play without a connection. Settings › Cached videos lists every copy with its size and a delete button (tap one to play it); you can also delete a playlist's copies or everything. Copies stay inside the app: they are not saved to the gallery, cannot be shared, and are removed with the app. Live streams cannot be cached. Only cache videos you are allowed to keep offline; YouTube's terms apply.
+- **Offline YouTube cache**: open a playlist (or long-press a YouTube result) and tap "⬇ Cache offline", and Reefora Player downloads a private copy in the background at the **cache quality** set in Settings: **Auto** (the same as the YouTube streaming quality) or a fixed 360p to 2160p, which caches at that quality whatever quality you stream at (Wi-Fi only by default). **Auto-cache** can do this by itself for YouTube videos you add to playlists, or **cache while playing**: the video you watch is saved as it streams (through a small proxy inside the app), so watching it once makes it available offline. All cached videos appear in YouTube › **⬇ Offline**; any playlist can be cached too. Cached videos play without a connection. Settings › Cached videos lists every copy with its size and a delete button (tap one to play it); you can also delete a playlist's copies or everything. Copies stay inside the app: they are not saved to the gallery, cannot be shared, and are removed with the app. Live streams cannot be cached. Only cache videos you are allowed to keep offline; YouTube's terms apply.
 - **YouTube tab sections**: Search, ⬇ Offline (every cached video) and Playlists (YouTube playlists, import a playlist link, cache a whole playlist). The Playlists tab keeps your own media.
 - **Continue button** on the Files tab: plays the last item again from where you left off.
 - **Related videos**: while a YouTube video plays, the list button in the player (or ⋮ › Related videos) shows YouTube's suggestions; tap one to play it next, or long-press to queue, add to a playlist or cache it.
-- **Import YouTube playlists**: paste a playlist link in Playlists › Import YouTube (or in the YouTube search box) to save it as an Astra playlist.
+- **Import YouTube playlists**: paste a playlist link in Playlists › Import YouTube (or in the YouTube search box) to save it as a Reefora Player playlist.
 - **Subtitles**: embedded tracks, `.srt`/`.ass`/`.ssa`/`.vtt`/`.sub` files picked up automatically from the same folder (or a `Subs` folder), loading a file by hand, sync adjustment and styling (size, colour, background, bold).
 - **Audio**: switch audio tracks, adjust audio sync, playback speed 0.25×–4× with pitch correction.
 - **Seek preview**: drag the seek bar or swipe sideways to see a thumbnail of the target time (local videos), with the time shown for every source.
@@ -77,10 +79,10 @@ Made by Md Hafijur Rahman ([Hafij-DEU](https://github.com/Hafij-DEU)).
 
 ## Licence
 
-Astra Player for Android is free software under the GNU General Public License 3.0 or later (see `LICENSE`).
+Reefora Player for Android is free software under the GNU General Public License 3.0 or later (see `LICENSE`).
 It uses [libVLC](https://www.videolan.org/vlc/libvlc.html) (LGPL 2.1+) and
 [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) (GPL 3.0+).
-Astra Player is not affiliated with PotPlayer, VideoLAN, NewPipe or YouTube.
+Reefora Player is not affiliated with PotPlayer, VideoLAN, NewPipe or YouTube.
 
 Developed by Md. Hafijur Rahman. This app was generated with AI; developer support may not be available.
 Users are responsible for complying with the terms of service of the sites they use.
