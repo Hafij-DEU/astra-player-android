@@ -412,5 +412,8 @@
   "⬇ Offline": "অফলিন",
   "⬇ Offline videos": "অফলিন ভিডিও",
   "🎬  Videos": "ভিডিও",
-  "🎵  Music": "এই গান"
+  "🎵  Music": "এই গান",
+  "Count this device": "এই ডিভাইসটি গণনা করুন",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "দিনে একবার ডেভেলপারকে জানায় যে আরও একটি ডিভাইস এই অ্যাপ ব্যবহার করছে। এটি সংস্করণ, সিস্টেম ও প্রতি মাসে বদলানো একটি কোড পাঠায়, কোনো নাম বা ফাইল নয়।",
+  "Privacy": "গোপনীয়তা"
 }

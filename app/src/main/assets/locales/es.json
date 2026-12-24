@@ -412,5 +412,8 @@
   "⬇ Offline": "⁇   ⁇  Offline",
   "⬇ Offline videos": "Los videos offline",
   "🎬  Videos": "⁇  Videos",
-  "🎵  Music": "Esta música"
+  "🎵  Music": "Esta música",
+  "Count this device": "Contar este dispositivo",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "Una vez al día, informa al desarrollador de que un dispositivo más usa esta aplicación. Envía la versión, el sistema y un código que cambia cada mes, sin nombre ni archivos.",
+  "Privacy": "Privacidad"
 }

@@ -412,5 +412,8 @@
   "⬇ Offline": "オフライン",
   "⬇ Offline videos": "オフラインビデオ",
   "🎬  Videos": "⁇ 動画",
-  "🎵  Music": "この音楽"
+  "🎵  Music": "この音楽",
+  "Count this device": "このデバイスを数える",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "1日1回、このアプリを使うデバイスが1台あることを開発者に知らせます。送信するのはバージョン、システム、毎月変わるコードだけで、名前やファイルは送りません。",
+  "Privacy": "プライバシー"
 }

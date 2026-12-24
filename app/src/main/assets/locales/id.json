@@ -412,5 +412,8 @@
   "⬇ Offline": "⁇   ⁇  Offline",
   "⬇ Offline videos": "Video Offline",
   "🎬  Videos": "⁇  Video",
-  "🎵  Music": "Musik ini"
+  "🎵  Music": "Musik ini",
+  "Count this device": "Hitung perangkat ini",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "Sekali sehari, memberi tahu pengembang bahwa satu perangkat lagi memakai aplikasi ini. Mengirim versi, sistem, dan kode yang berubah setiap bulan, tanpa nama dan tanpa berkas.",
+  "Privacy": "Privasi"
 }

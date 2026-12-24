@@ -51,7 +51,7 @@ Download the APK for your phone from the [latest release](https://github.com/Haf
 | `AstraPlayer-<version>-x86_64.apk` / `x86` | Emulators, some tablets and Chromebooks |
 | `AstraPlayer-<version>-universal.apk` | Any device (larger download) |
 
-Android 8.0 or newer is required. To browse folders, allow "All files access" when asked; nothing leaves your device.
+Android 8.0 or newer is required. To browse folders, allow "All files access" when asked; your files stay on your device. Once a day the app counts this device (version, system and a code that changes every month); **Settings › Count this device** turns that off.
 The first video with subtitles after installing can take a little longer to start while subtitle fonts are prepared once.
 
 ## Build

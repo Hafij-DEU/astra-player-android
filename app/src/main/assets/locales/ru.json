@@ -412,5 +412,8 @@
   "⬇ Offline": "Офлайн",
   "⬇ Offline videos": "Офлайн видео",
   "🎬  Videos": "⁇  Видео",
-  "🎵  Music": "Музыка"
+  "🎵  Music": "Музыка",
+  "Count this device": "Учитывать это устройство",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "Раз в день сообщает разработчику, что приложением пользуется ещё одно устройство. Отправляются версия, система и код, который меняется каждый месяц, без имени и файлов.",
+  "Privacy": "Конфиденциальность"
 }

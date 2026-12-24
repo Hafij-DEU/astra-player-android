@@ -412,5 +412,8 @@
   "⬇ Offline": "⁇   ⁇  Offline",
   "⬇ Offline videos": "أشرطة الفيديو Offline",
   "🎬  Videos": "الفيديوهات",
-  "🎵  Music": "هذا الموسيقى"
+  "🎵  Music": "هذا الموسيقى",
+  "Count this device": "احتساب هذا الجهاز",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "مرة واحدة يوميًا، يُعلم المطوّر بأن جهازًا إضافيًا يستخدم هذا التطبيق. يرسل الإصدار والنظام ورمزًا يتغير كل شهر، دون اسم أو ملفات.",
+  "Privacy": "الخصوصية"
 }

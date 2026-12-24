@@ -145,6 +145,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         if (state != null) tab = state.getInt("tab", TAB_FILES);
         showTab(tab);
         WhatsNew.showIfUpdated(this);
+        DeviceCount.start(this);
         bindService(new Intent(this, PlaybackService.class), connection, BIND_AUTO_CREATE);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
@@ -555,6 +556,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 });
 
         settingsSection(box, tr("About"), getColor(R.color.c_violet));
+        settingsSwitch(box, R.drawable.ic_lock, getColor(R.color.c_indigo), tr(DeviceCount.SETTING), tr(DeviceCount.SETTING_HINT),
+                DeviceCount.enabled(this), on -> DeviceCount.setEnabled(this, on));
         settingsRow(box, R.drawable.ic_more, getColor(R.color.c_rose), tr("What’s new"), tr("Release notes"), () -> WhatsNew.show(this));
         String v = "";
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}

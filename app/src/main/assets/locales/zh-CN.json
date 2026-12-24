@@ -412,5 +412,8 @@
   "⬇ Offline": "↓ 离线",
   "⬇ Offline videos": "↓ 非线视频",
   "🎬  Videos": "⁇ 视频",
-  "🎵  Music": "此音乐"
+  "🎵  Music": "此音乐",
+  "Count this device": "统计此设备",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "每天一次，告诉开发者又有一台设备在使用此应用。只发送版本、系统和每月更换的代码，不含姓名和文件。",
+  "Privacy": "隐私"
 }

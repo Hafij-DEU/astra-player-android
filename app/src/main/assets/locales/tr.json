@@ -412,5 +412,8 @@
   "⬇ Offline": "Bu Offline",
   "⬇ Offline videos": "Offline Videoları",
   "🎬  Videos": "⁇  Videolar",
-  "🎵  Music": "Bu müzik"
+  "🎵  Music": "Bu müzik",
+  "Count this device": "Bu cihazı say",
+  "Once a day, tells the developer that one more device uses this app. It sends the version, the system and a code that changes every month, no name and no files.": "Günde bir kez geliştiriciye bu uygulamayı bir cihazın daha kullandığını bildirir. Sürümü, sistemi ve her ay değişen bir kodu gönderir; ad ve dosya göndermez.",
+  "Privacy": "Gizlilik"
 }
